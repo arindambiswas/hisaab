@@ -954,9 +954,16 @@ function getCid(){
    of queueing. Everything else (busy, internal error, network) stays
    retryable via the outbox. */
 const TERMINAL_CODES = { rate_limited: 1, bad_request: 1 };
+/* Queues a payload for the next flush. Returns true ONLY if it actually
+   landed in localStorage — a blocked or full store (private window, quota)
+   must never be reported as "saved"; that was a silent-loss path. */
 function queueOutbox(p){
   try{ const b = JSON.parse(localStorage.getItem(LS_OUTBOX) || "[]");
-    b.push(p); localStorage.setItem(LS_OUTBOX, JSON.stringify(b)); }catch(e){}
+    b.push(p); localStorage.setItem(LS_OUTBOX, JSON.stringify(b)); return true; }catch(e){ return false; }
+}
+function storageOk(){
+  try{ const k = "hisaab.probe." + Date.now();
+    localStorage.setItem(k, "1"); localStorage.removeItem(k); return true; }catch(e){ return false; }
 }
 async function postJSON(payload){
   const r = await fetch(ENDPOINT_URL, { method:"POST",
@@ -1145,24 +1152,42 @@ async function submitSurvey(){
   }catch(e){
     if(TERMINAL_CODES[e.code]){
       // The server won't take it and never will this window — queueing would
-      // just retry forever. Answers stay in the draft; nothing is lost.
+      // just retry forever. The draft stays (in storage, when storage works).
+      const saved = storageOk();
       note.textContent = (e.code === "rate_limited")
-        ? "This device has reached its send limit for now — an anti-spam guard. Your answers stay " +
-          "saved here; if you still want to send, try again in a few hours."
+        ? "This device has reached its send limit for now — an anti-spam guard. " +
+          (saved ? "Your answers stay saved here; " : "We couldn't save your answers on this device — ") +
+          "if you still want to send, try again in a few hours."
         : "This page couldn't package your response — please reload and try again.";
       window.scrollTo(0, 0);
       return;
     }
-    queueOutbox(payload);
+    const queued = queueOutbox(payload);
     const b = document.createElement("span");
-    b.textContent = "We couldn't reach the survey just now — your answers are saved on this device and " +
-      "will send automatically the next time you open this page. ";
     const rb = document.createElement("button");
-    rb.className = "linkbtn"; rb.textContent = "Retry sending now";
-    rb.onclick = async () => { try{ const r = await flushOutbox();
-        note.textContent = r.dropped ? "Some saved answers hit the send limit — the rest went through."
-                                     : "Sent — thank you."; }
-      catch(e2){ note.textContent = "Still offline — it stays saved here."; } };
+    rb.className = "linkbtn";
+    if(queued){
+      b.textContent = "We couldn't reach the survey just now — your answers are saved on this device and " +
+        "will send automatically the next time you open this page. ";
+      rb.textContent = "Retry sending now";
+      rb.onclick = async () => { try{ const r = await flushOutbox();
+          note.textContent = r.sent ? (r.dropped ? "Some saved answers hit the send limit — the rest went through."
+                                                 : "Sent — thank you.")
+                                    : (r.dropped ? "The saved answers hit the send limit — they were not sent."
+                                                 : "Nothing left to send."); }
+        catch(e2){ note.textContent = "Still offline — it stays saved here."; } };
+    } else {
+      // localStorage is blocked or full (private window?): nothing was queued,
+      // so promise NO automatic retry — offer an in-memory resend instead.
+      b.textContent = "We couldn't reach the survey, and this browser won't let us save answers locally " +
+        "(private window or full storage) — so there is no automatic retry. Your answers are still in this " +
+        "page, so before you close it: ";
+      rb.textContent = "Try sending again";
+      rb.onclick = async () => {
+        try{ const j = await postJSON(payload); clearDraft();
+          note.textContent = (j && j.dedup) ? "Already recorded — thank you!" : "Sent — thank you."; }
+        catch(e3){ note.textContent = "Still no connection — please try again before closing this page."; } };
+    }
     note.appendChild(b); note.appendChild(rb);
   }
   window.scrollTo(0, 0);
