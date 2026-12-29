@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Hisaab — proof of what moved. A story for two chairs: the one who pays, and the one it protects. Then a 3-minute check.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hisaab — proof of what moved">
+<meta property="og:description" content="11 banks. 15 days. ₹96.17 crore — December's wave, and the household watchdog that turns minutes into protection. A story for two chairs, then a 3-minute check.">
+<meta property="og:url" content="https://arindambiswas.github.io/hisaab/">
+<meta property="og:image" content="https://arindambiswas.github.io/hisaab/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>Hisaab — proof of what moved</title>
+<style>
+  /* ── Marigold & Ink ─────────────────────────────────────────────── */
+  :root{
+    --ink:#0E3B43; --ink2:#124751; --ink3:#3E5A61; --ink-deep:#0A2E35;
+    --marigold:#E9A13B; --marigold-soft:#F2C078; --marigold-dim:rgba(233,161,59,.14);
+    --teal:#1F7A8C; --teal-soft:#7FB0B8; --teal-dim:rgba(31,122,140,.16);
+    --terra:#B85042; --terra-dim:rgba(184,80,66,.16);
+    --paper:#F7F3EC; --paper-dim:#C9C2B2;
+    --text:#EAE4D6; --dim:#AEBBB9;
+    --serif:Georgia,'Cambria','Times New Roman',serif;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    --fs:17px;
+  }
+  html{font-size:var(--fs)}
+  html.big{--fs:19.5px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--ink);
+    background-image:repeating-linear-gradient(180deg,transparent 0 47px,rgba(233,161,59,.045) 47px 48px);
+    color:var(--text); font-family:var(--sans); line-height:1.65;
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  body.in-survey{
+    background:var(--paper); color:var(--ink);
+    background-image:repeating-linear-gradient(180deg,transparent 0 47px,rgba(14,59,67,.035) 47px 48px);
+  }
+  a{color:var(--marigold)}
+  body.in-survey a{color:var(--teal)}
+  button{font-family:var(--sans);cursor:pointer}
+  button[disabled]{opacity:.45;cursor:not-allowed}
+
+  /* ── Top chrome ─────────────────────────────────────────────────── */
+  .top{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;
+    justify-content:space-between;align-items:center;padding:.65rem .9rem;pointer-events:none}
+  .brand{font-size:.72rem;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;pointer-events:auto}
+  .brand b{color:var(--marigold);font-weight:700}
+  body.in-survey .brand{color:var(--ink3)}
+  .tools{display:flex;gap:.45rem;pointer-events:auto}
+  .chipbtn{background:rgba(233,161,59,.10);border:1px solid rgba(233,161,59,.4);color:var(--marigold-soft);
+    border-radius:999px;padding:.3rem .75rem;font-size:.78rem;letter-spacing:.04em}
+  .chipbtn:hover{background:rgba(233,161,59,.2)}
+  body.in-survey .chipbtn{background:rgba(14,59,67,.06);border-color:rgba(14,59,67,.35);color:var(--ink)}
+
+  /* ── Bottom nav (story frames only) ─────────────────────────────── */
+  .nav{position:fixed;bottom:0;left:0;right:0;z-index:50;display:flex;align-items:center;
+    justify-content:center;gap:1.1rem;padding:.7rem 1rem 1.1rem;
+    background:linear-gradient(180deg,transparent,rgba(10,46,53,.92) 55%)}
+  .nav button{background:transparent;border:1px solid rgba(233,161,59,.45);color:var(--marigold);
+    border-radius:999px;min-width:44px;min-height:44px;font-size:1.05rem;line-height:1}
+  .nav button:hover{background:rgba(233,161,59,.15)}
+  .nav button[disabled]{opacity:.3;cursor:default}
+  .counter{font-size:.78rem;letter-spacing:.14em;color:var(--dim)}
+  .dots{display:flex;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;background:rgba(234,228,214,.22);border:0;padding:0;cursor:pointer}
+  .dot.on{background:var(--marigold)}
+  body.in-survey .nav{display:none}
+
+  /* ── Edge click-zones (story only) ──────────────────────────────── */
+  .edge{position:fixed;top:14%;bottom:14%;width:11%;z-index:40;background:transparent;border:0;padding:0}
+  .edge-l{left:0;cursor:w-resize}
+  .edge-r{right:0;cursor:e-resize}
+  body.in-survey .edge{display:none}
+
+  /* ── Survey progress bar ────────────────────────────────────────── */
+  .bar-top{position:fixed;top:0;left:0;right:0;height:4px;z-index:60;background:rgba(14,59,67,.12);display:none}
+  body.in-survey .bar-top{display:block}
+  .bar-top i{display:block;height:100%;width:0;background:var(--marigold);transition:width .3s ease}
+
+  /* ── Frames ─────────────────────────────────────────────────────── */
+  .frame{display:none;min-height:100dvh;flex-direction:column;justify-content:center;
+    padding:4.6rem clamp(1.1rem,5vw,4rem) 5.4rem;position:relative}
+  .frame.active{display:flex;animation:rise .45s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){.frame.active{animation:none}*{transition:none!important}}
+  .frame:focus{outline:none}
+  .wrap{max-width:960px;margin:0 auto;width:100%}
+  .kicker{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:var(--marigold);
+    margin-bottom:1rem;font-weight:600}
+  body.in-survey .kicker{color:var(--terra)}
+  .head{font-family:var(--serif);font-weight:600;line-height:1.18;letter-spacing:-.01em;
+    font-size:clamp(1.7rem,4.6vw,2.9rem);margin-bottom:1.1rem}
+  .sub{color:var(--dim);font-size:1.02rem;max-width:62ch}
+  body.in-survey .sub{color:var(--ink3)}
+  .btn{display:inline-block;background:var(--marigold);color:#241503;border:0;border-radius:999px;
+    padding:.85rem 1.7rem;font-size:1rem;font-weight:700;letter-spacing:.02em;min-height:48px}
+  .btn:hover{background:var(--marigold-soft)}
+  .btn.ghost{background:transparent;border:1.5px solid rgba(233,161,59,.5);color:var(--marigold-soft);font-weight:600}
+  .btn.ghost:hover{background:rgba(233,161,59,.12)}
+  body.in-survey .btn.ghost{border-color:rgba(14,59,67,.4);color:var(--ink3)}
+  body.in-survey .btn.ghost:hover{background:rgba(14,59,67,.06)}
+
+  /* ── Hook: two phones ───────────────────────────────────────────── */
+  .phones{display:flex;gap:clamp(1rem,4vw,2.6rem);align-items:flex-start;justify-content:center;
+    flex-wrap:wrap;margin:1.6rem 0 .8rem}
+  .pcol{display:flex;flex-direction:column;align-items:center;gap:.55rem}
+  .phone{width:min(295px,84vw);background:#081F24;border:2.5px solid rgba(127,176,184,.35);
+    border-radius:38px;padding:12px;box-shadow:0 22px 50px rgba(0,0,0,.45)}
+  .notch{width:86px;height:7px;border-radius:99px;background:rgba(127,176,184,.28);margin:2px auto 9px}
+  .screen{background:var(--paper);color:var(--ink);border-radius:26px;padding:13px 13px 11px;
+    font-size:.8rem;line-height:1.5;min-height:430px;display:flex;flex-direction:column;gap:8px}
+  .shead{display:flex;justify-content:space-between;align-items:baseline;
+    font-size:.62rem;letter-spacing:.16em;color:var(--ink3);text-transform:uppercase;
+    border-bottom:1px solid rgba(14,59,67,.18);padding-bottom:7px}
+  .shead b{color:var(--terra);letter-spacing:.16em}
+  .sgreet{font-family:var(--serif);font-size:1.02rem;color:var(--ink);margin-top:2px}
+  .drow{border:1px solid rgba(14,59,67,.14);border-radius:10px;padding:7px 9px;background:#FFFDF8}
+  .drow .t{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+  .drow .v{font-weight:700;color:var(--ink)}
+  .drow.ok{border-left:3px solid var(--teal)}
+  .drow.flag{border-left:3px solid var(--terra);background:#FDF6F1}
+  .drow.flag .t{color:var(--terra)}
+  .drow .note{font-size:.72rem;color:var(--terra);font-weight:600}
+  .playbook{background:var(--marigold-dim);border:1px solid rgba(233,161,59,.5);border-radius:10px;
+    padding:8px 10px;font-size:.74rem;color:#5C3D0B}
+  .playbook b{letter-spacing:.08em}
+  .sfoot{margin-top:auto;font-size:.68rem;color:var(--ink3);border-top:1px dashed rgba(14,59,67,.25);
+    padding-top:7px;font-style:italic}
+  .plabel{font-size:.68rem;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+  .same{align-self:center;font-family:var(--serif);font-style:italic;color:var(--marigold-soft);
+    font-size:.95rem;padding:0 .4rem}
+  .caption{font-size:.74rem;color:var(--dim);text-align:center;margin-top:.4rem;font-style:italic}
+
+  /* ── Tension: two cards ─────────────────────────────────────────── */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.4rem 0}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+  .card{border:1px solid rgba(127,176,184,.28);border-radius:14px;padding:1.1rem 1.2rem;background:rgba(18,71,81,.5)}
+  .card h3{font-size:.76rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.7rem}
+  .card.bank h3{color:var(--paper-dim)}
+  .card.need h3{color:var(--teal-soft)}
+  .card ul{list-style:none}
+  .card li{padding:.42rem 0 .42rem 1.25rem;position:relative;font-size:.95rem;color:var(--text);
+    border-bottom:1px dashed rgba(127,176,184,.16)}
+  .card li:last-child{border-bottom:0}
+  .card li::before{content:"—";position:absolute;left:0;color:var(--marigold)}
+  .needline{font-family:var(--serif);font-style:italic;font-size:1.12rem;color:var(--marigold-soft);
+    margin-top:1rem;max-width:58ch}
+
+  /* ── Turn: dark divider ─────────────────────────────────────────── */
+  .frame.turn{background:var(--ink-deep);
+    background-image:linear-gradient(180deg,rgba(233,161,59,.16),transparent 18%,transparent 82%,rgba(233,161,59,.16))}
+  .turnline{font-family:var(--serif);font-size:clamp(1.9rem,6vw,3.6rem);line-height:1.22;font-weight:600;
+    color:var(--text);max-width:22ch}
+  .turnline em{color:var(--marigold);font-style:normal}
+  .gloss{margin-top:1.5rem;padding-left:1.1rem;border-left:3px solid var(--marigold);
+    color:var(--dim);font-size:1.02rem;max-width:56ch}
+
+  /* ── Mechanism: steps + band ────────────────────────────────────── */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.4rem 0}
+  @media (max-width:860px){.steps{grid-template-columns:1fr}}
+  .step{border:1px solid rgba(127,176,184,.28);border-radius:14px;padding:1.05rem 1.15rem;background:rgba(18,71,81,.5)}
+  .step .n{font-family:var(--serif);font-size:1.7rem;color:var(--marigold);line-height:1}
+  .step h3{font-size:1rem;margin:.45rem 0 .4rem;color:var(--text)}
+  .step p{font-size:.9rem;color:var(--dim)}
+  .band{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:.4rem}
+  @media (max-width:760px){.band{grid-template-columns:1fr}}
+  .tier{border-radius:12px;padding:.95rem 1.1rem;font-size:.92rem}
+  .tier.under{background:var(--teal-dim);border:1px solid rgba(127,176,184,.35)}
+  .tier.over{background:var(--terra-dim);border:1px solid rgba(184,80,66,.5)}
+  .tier b{letter-spacing:.14em;font-size:.72rem;display:block;margin-bottom:.3rem}
+  .tier.under b{color:var(--teal-soft)}
+  .tier.over b{color:#E4A093}
+  .callchip{display:inline-flex;align-items:center;gap:.5rem;margin-top:.6rem;background:#081F24;
+    border:1px solid rgba(184,80,66,.65);color:#F0D9D2;border-radius:999px;padding:.4rem .9rem;
+    font-size:.76rem;letter-spacing:.06em}
+  .callchip .rd{width:8px;height:8px;border-radius:50%;background:var(--terra);animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+
+  /* ── Honest edges: two panels ───────────────────────────────────── */
+  .edges{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.3rem 0 .7rem}
+  @media (max-width:820px){.edges{grid-template-columns:1fr}}
+  .panel{border-radius:14px;padding:1.05rem 1.15rem}
+  .panel.sees{background:rgba(31,122,140,.12);border:1px solid rgba(127,176,184,.4)}
+  .panel.never{background:rgba(184,80,66,.10);border:1px solid rgba(184,80,66,.45)}
+  .panel h3{font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.75rem;
+    display:flex;align-items:center;gap:.5rem}
+  .panel.sees h3{color:var(--teal-soft)}
+  .panel.never h3{color:#E4A093}
+  .erow{display:flex;gap:.65rem;padding:.5rem 0;border-bottom:1px dashed rgba(127,176,184,.18);
+    font-size:.9rem;align-items:baseline}
+  .erow:last-child{border-bottom:0}
+  .emark{flex:0 0 auto;font-weight:700;width:1.1em;text-align:center}
+  .panel.sees .emark{color:var(--teal-soft)}
+  .panel.never .emark{color:#E4A093}
+  .erow b{color:var(--text)}
+  .erow span{color:var(--dim)}
+  .edgesfoot{text-align:center;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--dim);margin-top:.5rem}
+
+  /* ── Proof: three mornings ──────────────────────────────────────── */
+  .days{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.2rem 0 .6rem}
+  @media (max-width:900px){.days{grid-template-columns:1fr}}
+  .day{border:1px solid rgba(127,176,184,.28);border-radius:14px;padding:1.05rem 1.15rem;
+    background:rgba(18,71,81,.5);display:flex;flex-direction:column;gap:.6rem}
+  .day .when{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+  .day .tag{align-self:flex-start;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;
+    border-radius:999px;padding:.22rem .7rem;font-weight:700}
+  .tag.ring{background:var(--terra-dim);color:#E4A093;border:1px solid rgba(184,80,66,.55)}
+  .tag.quiet{background:var(--teal-dim);color:var(--teal-soft);border:1px solid rgba(127,176,184,.4)}
+  .tag.trust{background:var(--marigold-dim);color:var(--marigold-soft);border:1px solid rgba(233,161,59,.5)}
+  .day h3{font-family:var(--serif);font-size:1.12rem;color:var(--text);line-height:1.3}
+  .day p{font-size:.9rem;color:var(--dim)}
+  .day .out{font-family:var(--serif);font-style:italic;color:var(--marigold-soft);font-size:.98rem;
+    border-top:1px dashed rgba(233,161,59,.35);padding-top:.6rem;margin-top:auto}
+  .day .words{border-left:3px solid var(--marigold);padding:.15rem 0 .15rem .85rem;
+    font-size:.88rem;color:var(--text);line-height:1.6}
+  .day .words .wlabel{display:block;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--marigold-soft);margin-bottom:.3rem;font-weight:700}
+  .honest{font-size:.78rem;color:var(--dim);font-style:italic;margin-bottom:.9rem;max-width:70ch}
+
+  /* ── Stakes: worry + clock ──────────────────────────────────────── */
+  .worries{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 1.4rem}
+  .worries span{border:1px solid rgba(127,176,184,.3);border-radius:999px;padding:.32rem .85rem;
+    font-size:.84rem;color:var(--dim);background:rgba(18,71,81,.4)}
+  .clock{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:.4rem 0 1rem}
+  @media (max-width:760px){.clock{grid-template-columns:1fr}}
+  .stop{border-left:3px solid var(--marigold);padding:.3rem 0 .3rem 1.1rem;position:relative}
+  .stop::before{content:"";position:absolute;left:-7px;top:.55rem;width:11px;height:11px;border-radius:50%;
+    background:var(--marigold)}
+  .stop.later{border-left-color:var(--terra)}
+  .stop.later::before{background:var(--terra)}
+  .stop .when{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--marigold);font-weight:700}
+  .stop.later .when{color:#E4A093}
+  .stop h3{font-family:var(--serif);font-size:1.15rem;margin:.35rem 0 .35rem;color:var(--text)}
+  .stop p{font-size:.92rem;color:var(--dim)}
+  .src{font-size:.7rem;color:var(--dim);opacity:.75;margin-top:1.1rem;max-width:72ch}
+  .wstats{display:flex;gap:clamp(.9rem,4vw,2.4rem);flex-wrap:wrap;margin:1.1rem 0 .9rem}
+  .wstat b{display:block;font-family:var(--serif);font-size:clamp(1.5rem,4.6vw,2.3rem);
+    color:var(--marigold);line-height:1.15;letter-spacing:.01em}
+  .wstat span{display:block;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--dim);margin-top:.15rem}
+  .wave{border:1px solid rgba(127,176,184,.28);border-radius:14px;padding:1.1rem 1.3rem;
+    margin:.2rem 0 1.1rem;background:rgba(18,71,81,.5)}
+  .wave .wcase{display:flex;gap:.55rem;font-size:.9rem;color:var(--dim);line-height:1.55;
+    padding:.42rem 0;border-top:1px dashed rgba(233,161,59,.22)}
+  .wave .wcase:first-of-type{border-top:0;padding-top:0}
+  .wave .wcase b{color:var(--text);white-space:nowrap}
+  .wave .wcase .amt{color:#E4A093;font-weight:700}
+  .wave .wother{font-size:.8rem;color:var(--dim);opacity:.85;margin-top:.6rem;line-height:1.55}
+
+  /* ── Shift: the invitation ──────────────────────────────────────── */
+  .price{font-family:var(--serif);font-size:clamp(2rem,6vw,3.2rem);color:var(--marigold);line-height:1.1;margin:.6rem 0 .2rem}
+  .noline{font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--teal-soft);margin:.9rem 0}
+  .invite{font-family:var(--serif);font-size:clamp(1.15rem,3vw,1.5rem);line-height:1.45;color:var(--text);
+    max-width:44ch;margin:1.1rem 0 1.6rem}
+
+  /* ── Survey act ─────────────────────────────────────────────────── */
+  #surveyAct{display:none;min-height:100dvh;padding:4.8rem clamp(1.1rem,5vw,2rem) 3rem}
+  #surveyAct.active{display:block}
+  .svwrap{max-width:660px;margin:0 auto}
+  .svintro .quote{border-left:3px solid var(--marigold);padding-left:1.1rem;margin:1.2rem 0;
+    color:var(--ink3);font-size:.98rem}
+  .svintro .quote p{margin-bottom:.8rem}
+  .svintro .quote .hi{font-size:.95rem;color:var(--ink)}
+  .disclose{font-size:.8rem;color:var(--ink3);background:rgba(31,122,140,.08);
+    border:1px solid rgba(31,122,140,.25);border-radius:10px;padding:.65rem .9rem;margin:1.2rem 0}
+  .banner{border-radius:10px;padding:.7rem .95rem;font-size:.88rem;margin:.8rem 0;display:flex;
+    gap:.8rem;align-items:center;flex-wrap:wrap}
+  .banner.resume{background:var(--marigold-dim);border:1px solid rgba(233,161,59,.5);color:#5C3D0B}
+  .banner.sent{background:rgba(31,122,140,.1);border:1px solid rgba(31,122,140,.3);color:var(--ink3)}
+  .banner button{background:#241503;color:var(--paper);border:0;border-radius:999px;padding:.4rem .9rem;
+    font-size:.8rem;font-weight:700}
+  .qpart{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--terra);font-weight:700;margin-bottom:.5rem}
+  .qnum{font-size:.78rem;letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;margin-bottom:.9rem;
+    display:flex;align-items:center;gap:.8rem}
+  .qnum .thinbar{flex:1;height:3px;background:rgba(14,59,67,.14);border-radius:99px;overflow:hidden}
+  .qnum .thinbar i{display:block;height:100%;background:var(--marigold);transition:width .3s}
+  .qtext{font-family:var(--serif);font-size:clamp(1.25rem,3.4vw,1.7rem);line-height:1.35;color:var(--ink);margin-bottom:.5rem}
+  .qhelp{font-size:.85rem;color:var(--ink3);background:rgba(14,59,67,.05);border-radius:10px;
+    padding:.6rem .85rem;margin-bottom:1rem;border:1px dashed rgba(14,59,67,.25)}
+  .opts{display:flex;flex-direction:column;gap:.55rem;margin:1rem 0 1.4rem}
+  .opt{display:flex;gap:.8rem;align-items:flex-start;border:1.5px solid rgba(14,59,67,.28);
+    border-radius:12px;padding:.85rem 1rem;background:#FFFDF8;cursor:pointer;font-size:.98rem;color:var(--ink);
+    min-height:52px}
+  .opt:hover{border-color:var(--teal)}
+  .opt.sel{border-color:var(--marigold);background:rgba(233,161,59,.1);box-shadow:0 0 0 1px var(--marigold)}
+  .opt input{accent-color:var(--teal);margin-top:.28rem;flex:0 0 auto;width:18px;height:18px}
+  textarea.qa,input[type="text"].qa{width:100%;border:1.5px solid rgba(14,59,67,.3);border-radius:12px;
+    background:#FFFDF8;color:var(--ink);font-family:var(--sans);font-size:1rem;padding:.85rem 1rem;
+    min-height:110px;resize:vertical}
+  input[type="text"].qa{min-height:0}
+  textarea.qa:focus,input[type="text"].qa:focus{outline:2px solid var(--marigold);border-color:var(--marigold)}
+  .qnav{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin-top:.4rem}
+  .qnav .spacer{flex:1}
+  .linkbtn{background:none;border:0;color:var(--ink3);font-size:.88rem;text-decoration:underline;
+    text-underline-offset:3px;padding:.5rem}
+  .thanks .big{font-family:var(--serif);font-size:clamp(1.9rem,5vw,2.8rem);color:var(--ink);margin:.4rem 0 1rem}
+  .thanks p{margin-bottom:.9rem;color:var(--ink3);max-width:56ch}
+  .thanks .ask{font-family:var(--serif);font-size:1.2rem;color:var(--ink);border-left:3px solid var(--marigold);
+    padding-left:1rem;margin:1.2rem 0}
+
+  /* ── Notes drawer ───────────────────────────────────────────────── */
+  .notes{position:fixed;top:0;right:0;bottom:0;width:min(430px,94vw);z-index:70;background:var(--ink-deep);
+    border-left:1px solid rgba(233,161,59,.35);transform:translateX(106%);transition:transform .28s ease;
+    padding:3.4rem 1.5rem 1.6rem;overflow-y:auto;box-shadow:-18px 0 50px rgba(0,0,0,.4)}
+  .notes.open{transform:none}
+  .notes h4{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--marigold);margin-bottom:.9rem}
+  .notes .nb{font-size:.95rem;line-height:1.75;color:var(--text)}
+  .notes .nb p{margin-bottom:.9rem}
+  .notes .nhint{margin-top:1.4rem;font-size:.72rem;color:var(--dim)}
+  @media (max-width:700px){
+    .notes{top:auto;left:0;right:0;width:100%;height:62dvh;border-left:0;border-top:1px solid rgba(233,161,59,.35);
+      transform:translateY(106%);padding:2.6rem 1.2rem 1.4rem}
+    .notes.open{transform:none}
+  }
+
+  /* ── Print: one story frame per page ────────────────────────────── */
+  @media print{
+    .top,.nav,.notes,.edge,.bar-top{display:none!important}
+    body{background:#fff;color:#111}
+    body.in-survey{background:#fff}
+    .frame{display:block!important;min-height:auto;page-break-after:always;padding:1.2cm 0;animation:none}
+    .frame[data-print="no"]{display:none!important}
+    #surveyAct{display:none!important}
+    .card,.step,.day,.panel,.tier,.wave{background:#fff;border-color:#999}
+    .card li,.day p,.day .words,.step p,.erow span,.sub,.honest,.src,.wave .wcase,.wave .wother{color:#333}
+    .wave .wcase b{color:#111}
+    .wave .wcase .amt{color:#8A3325}
+    .wstat b{color:#8A3325}
+    .wstat span{color:#555}
+    .head,.turnline,.day h3,.stop h3{color:#111}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Chrome ─────────────────────────────────────────────────────── -->
+<div class="top">
+  <div class="brand"><b>HISAAB</b> · proof of what moved</div>
+  <div class="tools">
+    <button class="chipbtn" id="typeBtn" title="Toggle large type (persists)">A+ / A</button>
+    <button class="chipbtn" id="notesBtn" title="Speaker notes (N)">☰ notes</button>
+  </div>
+</div>
+<div class="bar-top" aria-hidden="true"><i id="surveyBarFill"></i></div>
+<button class="edge edge-l" id="edgeL" title="Previous" aria-label="Previous frame"></button>
+<button class="edge edge-r" id="edgeR" title="Next" aria-label="Next frame"></button>
+
+<nav class="nav" aria-label="Slide navigation">
+  <button id="prevBtn" aria-label="Previous frame">‹</button>
+  <div class="dots" id="dots"></div>
+  <div class="counter" id="counter">1 / 10</div>
+  <button id="nextBtn" aria-label="Next frame">›</button>
+</nav>
+
+<aside class="notes" id="notes" aria-label="Speaker notes">
+  <h4 id="notesTitle">Speaker notes</h4>
+  <div class="nb" id="notesBody"></div>
+  <div class="nhint">N or Esc closes this drawer. The story reads fine without it — this is for whoever's narrating live.</div>
+</aside>
+
+<!-- ── Frame 0 · Cover ────────────────────────────────────────────── -->
+<section class="frame" id="f0" tabindex="-1" data-notes="cover">
+  <div class="wrap">
+    <div class="kicker">For friends, family &amp; first households</div>
+    <h1 class="head" style="font-size:clamp(2.2rem,6.5vw,4rem)">Hisaab —<br>proof of what moved.</h1>
+    <p class="sub" style="font-family:var(--serif);font-style:italic;font-size:1.15rem">
+      Every morning, the household knows what moved — and if it moved wrong, who to call by when.
+    </p>
+    <p class="meta" style="margin-top:1.4rem;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)">
+      10 story frames · ~8–10 minutes · then a 3-minute check
+    </p>
+    <p style="margin-top:2rem"><button class="btn" id="beginBtn">Begin →</button></p>
+    <p class="hint" style="margin-top:1.2rem;font-size:.8rem;color:var(--dim)">
+      Swipe, tap the screen edges, or use ← → keys. <b style="color:var(--marigold-soft)">N</b> opens speaker
+      notes · <b style="color:var(--marigold-soft)">A+</b> enlarges type.
+    </p>
+    <p style="margin-top:1.6rem;font-family:var(--serif);font-style:italic;color:var(--marigold-soft)"><span lang="hi">नमस्ते</span> — this one's for the whole household.</p>
+  </div>
+</section>
+
+<!-- ── Frame 1 · The wave — the receipt (top hook) ─────────────────── -->
+<section class="frame" id="f1" tabindex="-1" data-notes="wave">
+  <div class="wrap">
+    <div class="kicker">First, the receipt · 13–27 Dec 2026</div>
+    <h2 class="head">December was not quiet.<br>It was a warning.</h2>
+    <div class="wstats">
+      <div class="wstat"><b>11</b><span>banks</span></div>
+      <div class="wstat"><b>15</b><span>days</span></div>
+      <div class="wstat"><b>₹96.17 cr</b><span>reported frauds</span></div>
+    </div>
+    <p class="sub">Digital disruptions, attempted intrusions and reported frauds — at banks with
+    fraud desks, core banking systems and RBI oversight. If the wave reaches them, it reaches a
+    pension account too.</p>
+    <div class="wave">
+      <div class="wcase"><b>Bank of Maharashtra</b><span>14–17 Dec — <span class="amt">₹92.54 crore</span>;
+        1,113 unauthorised transactions. The biggest case in the window.</span></div>
+      <div class="wcase"><b>Kotak Mahindra</b><span>13–14 Dec — suspicious cloud infrastructure activity
+        halted mobile banking, internet banking and UPI. Services later restored.</span></div>
+      <div class="wcase"><b>Jio Payments Bank</b><span>19 Dec — <span class="amt">₹3.63 crore</span> fraud
+        linked to a third-party technology provider — the exact breach class the zero-liability
+        window covers.</span></div>
+      <div class="wcase"><b>Indian Bank</b><span>23 Dec — bot-based attacks halted internet banking for
+        nearly four days.</span></div>
+      <p class="wother">Also in the window: Axis, Punjab &amp; Sind, Saraswat Co-operative, Karur Vysya,
+      Bank of India, CSB, UP Gramin — attempts, suspicions and multi-day disruptions.</p>
+      <p class="honest" style="margin:.6rem 0 0">Not every case was a confirmed loss — several were
+      attempts or disruptions. The pattern is the point.</p>
+    </div>
+    <p class="needline">The rest of this story is about minutes — the difference between reporting
+    inside the window and carrying the loss. Next: what knowing in minutes looks like.</p>
+    <p class="src">Wave data: bank disclosures, exchange filings and media reports compiled by
+    The Banking Times, 13–27 Dec 2026 — verified Dec 2026.</p>
+  </div>
+</section>
+
+<!-- ── Frame 2 · Hook: 7:10 ───────────────────────────────────────── -->
+<section class="frame" id="f2" tabindex="-1" data-notes="hook">
+  <div class="wrap">
+    <div class="kicker">Monday · 7:10 in the morning</div>
+    <h2 class="head">Every morning at 7:10, two phones see the same truth.</h2>
+    <div class="phones">
+      <div class="pcol">
+        <div class="phone" aria-label="Baba's phone showing the morning digest">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="shead"><span>Hisaab · Mon 7:10 am</span><b>digest</b></div>
+            <div class="sgreet">Good morning, Baba</div>
+            <div class="drow ok">
+              <div class="t">✓ Credited</div>
+              <div class="v">Pension · +₹12,450</div>
+              <div class="note" style="color:var(--ink3);font-weight:400">SBI · yesterday, 4:02 pm</div>
+            </div>
+            <div class="drow flag">
+              <div class="t">⚑ Flagged — new beneficiary</div>
+              <div class="v">₹4,999 · UPI</div>
+              <div class="note">Saturday, 11:42 pm · over your ₹2,000 line</div>
+            </div>
+            <div class="playbook"><b>THE PLAYBOOK</b> — 1930 · your bank's fraud desk · report inside the window.</div>
+            <div class="drow">
+              <div class="t">Everything else</div>
+              <div class="v" style="font-weight:400;color:var(--ink3)">Nothing moved that shouldn't have.</div>
+            </div>
+            <div class="sfoot">Sent to you and Priya. Quiet days say so too.</div>
+          </div>
+        </div>
+        <div class="plabel">Baba's phone</div>
+      </div>
+      <div class="same">same<br>truth</div>
+      <div class="pcol">
+        <div class="phone" aria-label="Priya's phone showing the same morning digest">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="shead"><span>Hisaab · Mon 7:10 am</span><b>digest</b></div>
+            <div class="sgreet">Good morning, Priya</div>
+            <div class="drow ok">
+              <div class="t">✓ Credited</div>
+              <div class="v">Baba's pension · +₹12,450</div>
+              <div class="note" style="color:var(--ink3);font-weight:400">SBI · yesterday, 4:02 pm</div>
+            </div>
+            <div class="drow flag">
+              <div class="t">⚑ Flagged — new beneficiary</div>
+              <div class="v">₹4,999 · UPI</div>
+              <div class="note">Saturday, 11:42 pm · over Baba's ₹2,000 line</div>
+            </div>
+            <div class="playbook"><b>THE PLAYBOOK</b> — 1930 · your bank's fraud desk · report inside the window.</div>
+            <div class="drow">
+              <div class="t">Everything else</div>
+              <div class="v" style="font-weight:400;color:var(--ink3)">Nothing moved that shouldn't have.</div>
+            </div>
+            <div class="sfoot">Sent to you and Baba. Quiet days say so too.</div>
+          </div>
+        </div>
+        <div class="plabel">Priya's phone</div>
+      </div>
+    </div>
+    <p class="caption">Illustrative — rendered from the design, not a screenshot.</p>
+  </div>
+</section>
+
+<!-- ── Frame 3 · Tension ──────────────────────────────────────────── -->
+<section class="frame" id="f3" tabindex="-1" data-notes="tension">
+  <div class="wrap">
+    <div class="kicker">The problem is not fraud volume — it's who is blind</div>
+    <h2 class="head">The bank knows. The family doesn't.</h2>
+    <div class="grid2">
+      <div class="card bank">
+        <h3>What the bank sends</h3>
+        <ul>
+          <li>One email · one inbox · the pensioner's.</li>
+          <li>Alerts assume the account-holder reads them.</li>
+          <li>The daughter who would act is not on the list.</li>
+          <li>The money moves at night; the family finds out whenever.</li>
+        </ul>
+      </div>
+      <div class="card need">
+        <h3>What the family needs</h3>
+        <ul>
+          <li>Both people know the same morning.</li>
+          <li>A record of what actually moved.</li>
+          <li>A next step when it moved wrong.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="needline">And the worry fills the gap — an unknown call, an OTP request, a "bank" on
+    WhatsApp. Every evening: "Did any money go out?" The worry has no schedule.</p>
+  </div>
+</section>
+
+<!-- ── Frame 4 · Turn ─────────────────────────────────────────────── -->
+<section class="frame turn" id="f4" tabindex="-1" data-notes="turn">
+  <div class="wrap">
+    <div class="kicker">The shelf Hisaab sits on</div>
+    <p class="turnline">Shields stop the attempt.<br><em>We prove what moved.</em></p>
+    <p class="gloss">Other apps try to stop the fraud — the UPI request, the link, the call — and they're
+    gone the moment payment completes. Hisaab is a witness: somebody kept the record — what left, when,
+    to whom — and told you in the morning, or rang your phone at night if it crossed your own line.</p>
+  </div>
+</section>
+
+<!-- ── Frame 5 · Mechanism ────────────────────────────────────────── -->
+<section class="frame" id="f5" tabindex="-1" data-notes="mechanism">
+  <div class="wrap">
+    <div class="kicker">How it works</div>
+    <h2 class="head">Three steps, one morning.</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <h3>Connect the mailbox</h3>
+        <p>Sanitized, read-only; alert mails only. The daughter sits with her parent once.
+        Trust before full access.</p>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3>The ledger watches</h3>
+        <p>Every alert mail becomes a row — amount, beneficiary, time, channel. Ground truth from the
+        bank's own mails, not inference.</p>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h3>The household knows</h3>
+        <p>The 7:10 digest goes to both phones. Cross the household's line — say, over ₹2,000, or any
+        new beneficiary — and the ring.</p>
+      </div>
+    </div>
+    <div class="band">
+      <div class="tier under">
+        <b>Under the line</b>
+        The 7:10 digest carries everything — pension, groceries, quiet days included. The ritual that
+        ends the evening question.
+      </div>
+      <div class="tier over">
+        <b>Over the line</b>
+        The ring — both phones, in minutes, with the playbook on the message.
+        <span class="callchip"><span class="rd"></span>HISAAB · INCOMING · 11:47 PM — Baba's line crossed</span>
+      </div>
+    </div>
+    <p class="honest" style="margin-top:1rem">The ring stays rare by design. That rarity is what keeps it believable.</p>
+  </div>
+</section>
+
+<!-- ── Frame 6 · Honest edges (founder's infographic) ─────────────── -->
+<section class="frame" id="f6" tabindex="-1" data-notes="edges">
+  <div class="wrap">
+    <div class="kicker">The trust-ask, answered before it's asked</div>
+    <h2 class="head">What it sees. What it never sees.</h2>
+    <div class="edges">
+      <div class="panel sees">
+        <h3><span class="emark">✓</span> The ledger sees</h3>
+        <div class="erow"><span class="emark">✓</span><div><b>Every alert bank mail</b> <span>— Kotak, SBI, HDFC, any bank, threshold-free</span></div></div>
+        <div class="erow"><span class="emark">✓</span><div><b>Amount, merchant, date, time</b> <span>— parsed, timestamped, searchable</span></div></div>
+        <div class="erow"><span class="emark">✓</span><div><b>Beneficiary, UPI ID, account</b> <span>— the who and the where</span></div></div>
+        <div class="erow"><span class="emark">✓</span><div><b>Category, spend pattern</b> <span>— what the household is actually doing</span></div></div>
+        <div class="erow"><span class="emark">✓</span><div><b>Debits, credits, sweeps</b> <span>— the full movement, not just the scary half</span></div></div>
+        <div class="erow"><span class="emark">✓</span><div><b>Cross-channel view</b> <span>— UPI, card, netbanking, IMPS in one ledger</span></div></div>
+      </div>
+      <div class="panel never">
+        <h3><span class="emark">✗</span> The ledger never sees</h3>
+        <div class="erow"><span class="emark">✗</span><div><b>OTPs, passwords</b> <span>— never requested, never stored</span></div></div>
+        <div class="erow"><span class="emark">✗</span><div><b>The live account balance</b> <span>— only what the mail reveals</span></div></div>
+        <div class="erow"><span class="emark">✗</span><div><b>Transactions made in cash</b> <span>— nothing to mail, nothing to see</span></div></div>
+        <div class="erow"><span class="emark">✗</span><div><b>Why a purchase happened</b> <span>— it logs the line, not the story</span></div></div>
+        <div class="erow"><span class="emark">✗</span><div><b>The merchant's side</b> <span>— their settlement, fees, and records</span></div></div>
+        <div class="erow"><span class="emark">✗</span><div><b>The customer's intent</b> <span>— it records what moved, not what was meant</span></div></div>
+      </div>
+    </div>
+    <div class="edgesfoot">The ledger's honest edges — what's in · what's out</div>
+  </div>
+</section>
+
+<!-- ── Frame 7 · Proof: three mornings ────────────────────────────── -->
+<section class="frame" id="f7" tabindex="-1" data-notes="proof">
+  <div class="wrap">
+    <div class="kicker">What the mornings look like</div>
+    <h2 class="head">One household, three mornings.</h2>
+    <p class="honest">The three mornings are illustrative composites; the quoted words in each
+    card are the household's own. Prototype stages live as of Dec 2026.</p>
+    <div class="days">
+      <div class="day">
+        <div class="when">Saturday · 11:47 pm</div>
+        <span class="tag ring">The ring</span>
+        <h3>A line crossed, both phones ring</h3>
+        <p>A ₹4,999 debit to a new beneficiary crosses Baba's line. Both phones ring. Priya calls
+        1930 before midnight; the complaint is in by Tuesday — inside the window, zero liability.</p>
+        <div class="words"><span class="wlabel">Baba → Priya · 11:48 pm</span><span lang="hi">"अरे ये पैसे गए कहाँ? मैंने तो कुछ किया नहीं…"</span> — <span lang="hi">"Papa, सो जाइए. मैं देख लेती हूँ. कुछ गलत मिला तो बताऊँगी."</span></div>
+        <div class="out">Nobody spent Sunday morning wondering.</div>
+      </div>
+      <div class="day">
+        <div class="when">Tuesday · 7:10 am</div>
+        <span class="tag quiet">The quiet digest</span>
+        <h3>Most mornings, nothing to fear</h3>
+        <p>Pension, two grocery debits, nothing crossed. Priya stops asking "did any money go out?"
+        every evening.</p>
+        <div class="words"><span class="wlabel">The old ritual · every evening</span><span lang="hi">"Papa, आज पैसा तो निकला नहीं ना?" — हर रात, यही सवाल.</span></div>
+        <div class="out">The worry didn't disappear; it got a schedule.</div>
+      </div>
+      <div class="day">
+        <div class="when">Day one</div>
+        <span class="tag trust">The trust-ask</span>
+        <h3>"Anyone reading my email?"</h3>
+        <p>Baba is wary. Priya starts read-only, shows him a week of clean digests — and together
+        they draw his line. When he asks to add Mummy, the trust-ask is already answered.</p>
+        <div class="words"><span class="wlabel">Baba · day one</span><span lang="hi">"ले जा, देख ले. पर खाना ठंडा हो गया तो तेरी गलती."</span></div>
+        <div class="out">Access granted by the user, not extracted from him.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Frame 8 · Stakes ───────────────────────────────────────────── -->
+<section class="frame" id="f8" tabindex="-1" data-notes="stakes">
+  <div class="wrap">
+    <div class="kicker">The cost nobody itemizes</div>
+    <h2 class="head">The worry got a schedule. The clock got a number.</h2>
+    <div class="worries">
+      <span>"Did any money go out?"</span>
+      <span>an unknown call</span>
+      <span>an OTP request</span>
+      <span>a "bank" on WhatsApp</span>
+      <span>the worry has no schedule</span>
+    </div>
+    <p class="sub" style="margin:1rem 0 0;font-size:.95rem">The wave at the open was December's
+    receipt — eleven banks, fifteen days, ₹96.17 crore. The rules below put a number on every
+    moment like it.</p>
+    <div class="clock">
+      <div class="stop">
+        <div class="when">Tonight</div>
+        <h3>Three working days</h3>
+        <p>A third-party breach: zero liability if reported inside 3 working days of the bank's
+        communication. Report fast — or carry the loss.</p>
+      </div>
+      <div class="stop later">
+        <div class="when">From Jan 1, 2027</div>
+        <h3>Five calendar days — and a price on speed</h3>
+        <p>A compensation path up to ₹25,000 that pays only households reporting inside the window.
+        To the bank, and to 1930 / cybercrime.gov.in.</p>
+      </div>
+    </div>
+    <p class="needline" style="margin-top:.6rem">So "report fast" stops being advice and becomes arithmetic.
+    And reporting fast requires an alert that reaches the right human in minutes.</p>
+    <p class="src">Sources: RBI 2017 EBT circular; RBI Responsible Business Conduct Third Amendment
+    Directions, June 2026 — verified Dec 2026.</p>
+  </div>
+</section>
+
+<!-- ── Frame 9 · The invitation ───────────────────────────────────── -->
+<section class="frame" id="f9" tabindex="-1" data-notes="shift">
+  <div class="wrap">
+    <div class="kicker">The first chapter</div>
+    <h2 class="head">The households fund the first chapter.</h2>
+    <div class="price">₹149<span style="font-size:.45em;color:var(--dim)"> /month · UPI AutoPay</span></div>
+    <p class="sub">Paid by the daughter who feels the worry. No capital ask: the households' ₹149 is
+    the first capital. A 90-day pilot runs on design partners — the gate data decides the next
+    chapter, not a term sheet.</p>
+    <p class="noline">No ask today.</p>
+    <p class="invite">We're opening the first chapter to a few households — if this resonated, be one
+    of them. Early access, feedback calls, founding-member pricing. And if you're not sure yet,
+    that's exactly who the next chapter is for.</p>
+    <p><button class="btn" id="toSurveyBtn">Your turn → the 3-minute check</button></p>
+  </div>
+</section>
+
+<!-- ── Survey act ─────────────────────────────────────────────────── -->
+<section id="surveyAct" data-print="no" aria-label="The 3-minute check">
+  <div class="svwrap">
+
+    <div id="svIntro" class="svintro">
+      <div class="kicker"><span lang="hi">अपना टर्न</span> — Your turn</div>
+      <h2 class="head" style="color:var(--ink)">The 3-minute check.</h2>
+      <div class="quote">
+        <p>Hi! Arindam is building <b>Hisaab</b> — a quiet watchdog for Indian households. It watches a
+        parent's bank alert emails (read-only, alert mails only). Every morning at 7:10, both the
+        parent's phone and the daughter's phone get a digest: what moved, what's flagged, who to call.
+        And if a debit crosses a line the household draws — say, over ₹2,000, or any new beneficiary —
+        <b>both phones ring at once</b>, with a playbook: bank fraud desk, 1930, cybercrime.gov.in.
+        ₹149/month, paid by the daughter via UPI AutoPay.</p>
+        <p>16 short questions, ~3 minutes. Your honest reaction shapes what gets built first.</p>
+        <p class="hi" lang="hi">नमस्ते! अरिंदम Hisaab बना रहा है — घर के लिए एक शांत पहरेदार। 3 मिनट, 16 सवाल।
+        आपके जवाब तय करेंगे कि पहला क्या बनेगा।</p>
+      </div>
+      <div id="resumeWrap"></div>
+      <div class="disclose">When you reach this page, we log one anonymous visit — no name,
+      no device details, just that the story was read to its end. Your answers are only
+      what you type.</div>
+      <p><button class="btn" id="startBtn">Start — about 3 minutes</button></p>
+    </div>
+
+    <div id="svQ" style="display:none">
+      <div class="qnum"><span id="qCount">Question 1 of 16</span><span class="thinbar"><i id="qBar"></i></span></div>
+      <div class="qpart" id="qPart"></div>
+      <div class="qtext" id="qText"></div>
+      <div class="qhelp" id="qHelp" style="display:none"></div>
+      <div id="qBody"></div>
+      <div class="qnav">
+        <button class="linkbtn" id="backBtn">← Back</button>
+        <span class="spacer"></span>
+        <button class="linkbtn" id="skipBtn" style="display:none">Skip →</button>
+        <button class="btn" id="nextQBtn" style="padding:.7rem 1.5rem;font-size:.95rem">Next →</button>
+      </div>
+    </div>
+
+    <div id="svThanks" class="thanks" style="display:none">
+      <div class="kicker" lang="hi">धन्यवाद</div>
+      <div class="big">Dhanyavaad.</div>
+      <p class="ask">Your answers shape what gets built first.</p>
+      <p>Arindam reads every response — say yes to design partner and he'll reach out this week.</p>
+      <p id="thanksNote"></p>
+      <p style="font-size:.9rem">If someone in your family should see this story, forward the file —
+      one attachment, no sign-up, works on any phone.</p>
+      <p style="margin-top:1.4rem"><button class="linkbtn" id="replayBtn" style="font-size:.95rem">← Read the story again</button></p>
+    </div>
+
+  </div>
+</section>
+
+<noscript><style>
+  .frame{display:flex!important;min-height:auto;page-break-after:auto}
+  .top,.nav,.notes,.edge,.bar-top{display:none!important}
+</style></noscript>
+
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════════════════════
+   WIRED — the survey endpoint (deployed 2026-12-29)
+   ────────────────────────────────────────────────────────────────────
+   Apps Script Web App, anonymous access. Open/submit pings land in the
+   "Hisaab — first-users survey" Sheet. To re-point: change the URL
+   below and redeploy this file wherever it's hosted; if the .gs
+   changes, bump the Apps Script deployment version too — edits don't
+   go live until you do.
+   ════════════════════════════════════════════════════════════════════ */
+const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbzggPOtypZsvpEKNb3UjowO-wMB9mbKrLe0murHJjY70-oHRAMig8cmyQoPeVIx1mcXzA/exec";
+
+const LS_DRAFT  = "hisaab.survey.v1";
+const LS_OUTBOX = "hisaab.survey.outbox.v1";
+const LS_TYPE   = "hisaab.type.v1";
+
+/* ── Speaker notes (N drawer) — one per frame ─────────────────────── */
+const STORY_NOTES = {
+cover: `<p><span lang="hi">नमस्ते</span>. This is Hisaab — proof of what moved. Ten frames, about
+eight to ten minutes. If someone's narrating live, press <b>N</b> on any frame for their spoken
+lines. Otherwise: swipe, or use the arrow keys. <b>A+</b> makes everything larger — use it;
+nobody's grading your patience.</p>
+<p>Frame 2 is the receipt — December's bank wave — before any product talk. It earns the question
+"What about my household?"; the story that follows answers it in minutes.</p>`,
+
+wave: `<p>Open with the receipt, not the product. Read the three numbers once, slowly: eleven
+banks, fifteen days, ₹96.17 crore — 13 to 27 December 2026. Bank of Maharashtra alone: ₹92.54
+crore across 1,113 unauthorised transactions.</p>
+<p>Be honest about the edges — the panel says it out loud: not every case was a confirmed loss;
+several were attempts or disruptions. The pattern is the point. These are the biggest banks, with
+fraud desks and RBI oversight. If the wave reaches them, it reaches a pension account.</p>
+<p>Then bridge, don't sell: this frame is not the product — it's the reason the product exists.
+The whole story is about minutes, the difference between reporting inside the window and carrying
+the loss. Next: what knowing in minutes looks like at 7:10.</p>`,
+
+hook: `<p>Before any argument — look at the artifact. Monday, 7:10 in the morning; two
+phones get this: Baba's and Priya's. Read it with me: pension credited — routine. One flagged
+row — a new beneficiary, ₹4,999, eleven forty-two at night, over the line Baba drew himself.
+Below it, the playbook: 1930, the bank's fraud desk, report inside the window. And at the
+bottom: "Sent to you and Priya. Quiet days say so too."</p>
+<p>No second app to check, no screenshots to forward. The household just knows. Everything
+after this frame is why that sentence is possible.</p>`,
+
+tension: `<p>The problem is not fraud volume — it is who is blind. The bank does send alerts;
+it sends one email to one inbox — the account-holder's, the person who checks the passbook
+monthly. The daughter who would act — who would call 1930 in two minutes — is not on the list.
+So the money moves at night and the family finds out whenever.</p>
+<p>And the worry fills the gap: "Did any money go out?" every evening. An unknown call, an OTP
+request, a "bank" on WhatsApp — each one a potential lie-awake moment. The worry has no
+schedule. That is the cost nobody itemizes.</p>`,
+
+turn: `<p>Say it slowly, and let it sit. Most tools in this space are shields — they screen the
+attempt: the UPI request, the link, the call. And they're gone the moment payment completes; no
+record of what actually moved.</p>
+<p>Hisaab is a different shelf — a witness. For a household, the gloss means: somebody kept the
+record — what left, when, to whom — and told you in the morning, or rang your phone at night if
+it crossed your own line.</p>`,
+
+mechanism: `<p>Three steps, and the first one is trust, not technology. The daughter sits with her
+parent once — sanitized mailbox, read-only, alert mails only. Trust before full access.</p>
+<p>Then the ledger: every bank alert becomes a row — amount, beneficiary, time, channel. Ground
+truth from the bank's own mails, not inference. Then the household draws its own line — say, a
+debit over ₹2,000, or any new beneficiary — and the ledger watches it.</p>
+<p>Under the line: the 7:10 digest carries everything, quiet days included. Over the line: the
+ring — both phones, in minutes, with the playbook on the message. The ring stays rare by design.
+That rarity is what keeps it believable.</p>`,
+
+edges: `<p>Before the proof, the boundaries — because the person it protects deserves the honest
+edges.</p>
+<p>What the ledger sees: every alert bank mail — Kotak, SBI, HDFC, any bank, threshold-free;
+amount, merchant, date, time — parsed and searchable; beneficiary, UPI ID, account — the who and
+the where; category and spend pattern; debits, credits, sweeps — the full movement, not just the
+scary half; and a cross-channel view — UPI, card, netbanking, IMPS in one ledger.</p>
+<p>Now the half that matters to Baba — read it to him: OTPs and passwords, never requested, never
+stored; the live account balance — only what the mail reveals; cash transactions — nothing to
+mail, nothing to see; why a purchase happened — it logs the line, not the story; the merchant's
+side; the customer's intent. It records what moved, not what was meant.</p>
+<p>A watchdog that tells you exactly what it cannot see is a watchdog worth letting in.</p>`,
+
+proof: `<p>These three mornings are composites — labeled as such. The quoted words in each card
+are the household's own; each morning maps to a decision the product actually made.</p>
+<p>The Saturday-night ring: a threshold-crossing debit rings both phones in minutes; the complaint
+was in by Tuesday — inside the window, zero liability, and nobody spent Sunday morning wondering.</p>
+<p>The quiet Tuesday: most mornings the digest says nothing moved that shouldn't have — and the
+daughter stops asking every evening. The worry didn't disappear; it got a schedule.</p>
+<p>Onboarding day: Baba is wary of "anyone reading my email" — so the daughter starts read-only,
+shows him a week of clean digests, and together they draw his line. When he asks to add Mummy to
+the list, the trust-ask is already answered. Access granted by the user, not extracted from him.</p>`,
+
+stakes: `<p>Lead with the worry, close with the clock — in that order, because the household is
+the story.</p>
+<p>Call back to the open: the wave at the top of the deck was the receipt — 11 banks in 15 days,
+Dec 13–27, 2026, ₹96.17 crore in reported frauds. This frame turns that receipt into arithmetic:
+the rules that decide who carries the loss.</p>
+<p>The RBI rule makes speed literally priced. Today: a third-party breach, zero liability if
+reported inside three working days of the bank's communication. From January 1, 2027: five
+calendar days — and a new compensation path, up to ₹25K, that pays only households reporting
+inside the window, to the bank and to 1930.</p>
+<p>So "report fast" stops being advice and becomes arithmetic. And reporting fast requires an
+alert that reaches the right human in minutes. That's the whole frame: the clock is not the
+story — the household is. The clock is why the household can't wait.</p>`,
+
+shift: `<p>No capital ask — that's deliberate. The households' ₹149 a month is the first capital;
+a 90-day pilot runs on design partners, and the gate data decides the next chapter, not a term
+sheet.</p>
+<p>So the invitation is plain: we're opening the first chapter to a small number of households.
+Early access, feedback calls, founding-member pricing. If this story resonated — be one of them.
+And if you're not sure yet, that's exactly who the next chapter is for.</p>
+<p>Your turn is next: three minutes, sixteen questions — and your honest reaction shapes what
+gets built first.</p>`,
+
+surveyIntro: `<p>Hand them the phone, or let them read along. Three minutes, sixteen questions.
+Don't hover — the questions do the talking. The last one asks plainly; that's deliberate.</p>`,
+
+surveyQ: `<p>One question per screen. Back is always there; nothing is lost — answers draft-save
+to the device as they're typed.</p>`
+};
+
+/* ── The survey: 16 questions, verbatim from survey-design.md ─────── */
+const P1 = "Part 1 · You & the worry";
+const P2 = "Part 2 · The product";
+const P3 = "Part 3 · Trust & money";
+const P4 = "Part 4 · The ask";
+const P5 = "Part 5 · If you received the investor deck";
+const RECAP = "Quick recap: Hisaab watches a parent's bank alert mails — read-only, alert mails only. " +
+  "Every morning at 7:10 both phones get the digest; over the household's line, both ring, with the playbook. ₹149/month, UPI AutoPay.";
+
+const QUESTIONS = [
+  { n:1, part:P1, type:"single", req:true,
+    q:"How did you hear about Hisaab?",
+    opts:["Family or friend (got the landscape PDF)","Investor or professional (got the investor deck)",
+          "Arindam told me directly","Arindam shared the story with me","Elsewhere"] },
+  { n:2, part:P1, type:"single", req:true,
+    q:"Has a scam or a \u201cbank call\u201d ever touched your household — or do you lie awake worrying it might?",
+    opts:["Yes, it happened","No, but I worry about it","No, and I don't worry","Prefer not to say"] },
+  { n:3, part:P1, type:"single", req:true,
+    q:"In your household, who keeps track of an elder parent's money?",
+    opts:["Me","A sibling or relative","The parent manages it alone",
+          "Not applicable (no elder parent in the household)","Something else"] },
+  { n:4, part:P2, type:"single", req:true, help:RECAP,
+    q:"Honestly — what is this?",
+    opts:["Another scam-protection app","A bank feature","Elder-care monitoring",
+          "Something new — proof of what moved","Not sure"] },
+  { n:5, part:P2, type:"para", req:false,
+    q:"In your own words, what did you think this was?" },
+  { n:6, part:P2, type:"single", req:true,
+    q:"Which part, if any, would you want for your own household?",
+    opts:["The morning digest","The ring + playbook","Both phones seeing the same truth",
+          "None of these","Not sure yet"] },
+  { n:7, part:P3, type:"single", req:true,
+    q:"Would you give read-only access to a parent's email (alert mails only, sanitized) so Hisaab can watch?",
+    opts:["Yes","Maybe — depends on the parent","No","No, but I know someone who would"] },
+  { n:8, part:P3, type:"single", req:true,
+    q:"₹149/month — your honest reaction?",
+    opts:["Fair — I'd pay","Too expensive","I'd pay less","I'd pay more if it also did X (say X in Q9)","Not sure"] },
+  { n:9, part:P3, type:"para", req:false,
+    q:"What's the one thing that would make you trust a product with a parent's bank email?" },
+  { n:10, part:P4, type:"single", req:true,
+    q:"Hisaab is recruiting 10–20 design-partner households for a 90-day first chapter (early access, feedback calls, founding-member pricing). Would you be one?",
+    opts:["Yes, count me in","Tell me more first","Not right now"] },
+  { n:11, part:P4, type:"short", req:false,
+    q:"If yes or \u201ctell me more\u201d: your name + phone or email." },
+  { n:12, part:P4, type:"short", req:false,
+    q:"Which parent? (age, bank — SBI/Kotak/other, do they use WhatsApp/Telegram?)" },
+  { n:13, part:P5, type:"single", req:true,
+    q:"Did you receive the Hisaab investor deck?",
+    opts:["Yes","No — thank you, submit as-is"] },
+  { n:14, part:P5, type:"para", req:false,
+    q:"The one slide that made you want to learn more — and why." },
+  { n:15, part:P5, type:"para", req:false,
+    q:"What would make you believe the prototype is actually live?" },
+  { n:16, part:P5, type:"para", req:false,
+    q:"What's missing from the deck that you'd want to see?" }
+];
+
+/* ── Engine ───────────────────────────────────────────────────────── */
+const $ = (id) => document.getElementById(id);
+const storyFrames = Array.from(document.querySelectorAll(".frame"));
+const TITLES = ["Cover","The wave — the receipt","7:10 — the hook","The bank knows","The turn",
+                "Mechanism","Honest edges","Three mornings","The stakes","The first chapter"];
+let si = 0;
+let answers = {}, qi = 0, stage = "intro", retriedSent = false;
+
+/* storage helpers */
+function loadDraft(){
+  try{ const d = JSON.parse(localStorage.getItem(LS_DRAFT) || "null");
+    if(d && typeof d === "object"){ answers = d.answers || {}; qi = d.qi || 0; stage = d.stage || "intro"; }
+  }catch(e){}
+}
+function saveDraft(){
+  try{ localStorage.setItem(LS_DRAFT, JSON.stringify({answers, qi, stage, ts:Date.now()})); }catch(e){}
+}
+function clearDraft(){ answers = {}; qi = 0; stage = "intro";
+  try{ localStorage.removeItem(LS_DRAFT); }catch(e){} }
+function queueOutbox(p){
+  try{ const b = JSON.parse(localStorage.getItem(LS_OUTBOX) || "[]");
+    b.push(p); localStorage.setItem(LS_OUTBOX, JSON.stringify(b)); }catch(e){}
+}
+async function postJSON(payload){
+  const r = await fetch(ENDPOINT_URL, { method:"POST",
+    headers:{ "Content-Type":"text/plain;charset=utf-8" },   // simple request — no preflight
+    body: JSON.stringify(payload) });
+  const j = await r.json();
+  if(!j || !j.ok) throw new Error("endpoint said no");
+  return j;
+}
+async function flushOutbox(){
+  let batch;
+  try{ batch = JSON.parse(localStorage.getItem(LS_OUTBOX) || "[]"); }catch(e){ return 0; }
+  if(!batch.length || !ENDPOINT_URL) return 0;
+  let sent = 0;
+  for(const p of batch){
+    try{ await postJSON(p); batch = batch.filter(x => x !== p); sent++; }
+    catch(e){ break; } // keep order; stop on first failure
+  }
+  try{ localStorage.setItem(LS_OUTBOX, JSON.stringify(batch)); }catch(e){}
+  if(sent) retriedSent = true;
+  return sent;
+}
+function pingOpen(){
+  if(!ENDPOINT_URL) return;
+  try{ if(sessionStorage.getItem("hisaab.opened")) return; sessionStorage.setItem("hisaab.opened","1"); }catch(e){}
+  postJSON({ event:"open", ts:new Date().toISOString(), ref:document.referrer || null }).catch(()=>{});
+}
+
+/* ── Story navigation ─────────────────────────────────────────────── */
+function gotoStory(i){
+  si = Math.max(0, Math.min(storyFrames.length - 1, i));
+  document.body.classList.remove("in-survey");
+  $("surveyAct").classList.remove("active");
+  storyFrames.forEach((f, k) => f.classList.toggle("active", k === si));
+  $("counter").textContent = (si + 1) + " / " + storyFrames.length;
+  Array.from($("dots").children).forEach((d, k) => d.classList.toggle("on", k === si));
+  $("prevBtn").disabled = si === 0;
+  $("nextBtn").disabled = si === storyFrames.length - 1;
+  updateNotes();
+  storyFrames[si].focus({ preventScroll:true });
+  window.scrollTo(0, 0);
+}
+function nextStory(){ if(si < storyFrames.length - 1) gotoStory(si + 1); }
+function prevStory(){ if(si > 0) gotoStory(si - 1); }
+
+/* ── Notes drawer ─────────────────────────────────────────────────── */
+function updateNotes(){
+  let key, title;
+  if(document.body.classList.contains("in-survey")){
+    key = stage === "q" ? "surveyQ" : "surveyIntro";
+    title = stage === "q" ? "The check — facilitator note" : "Your turn — facilitator note";
+  } else {
+    key = storyFrames[si].dataset.notes || "cover";
+    title = "Frame " + (si + 1) + " · " + TITLES[si];
+  }
+  $("notesTitle").textContent = title;
+  $("notesBody").innerHTML = STORY_NOTES[key] || "<p>(no notes for this frame)</p>";
+}
+function toggleNotes(force){
+  const n = $("notes");
+  const open = force !== undefined ? force : !n.classList.contains("open");
+  n.classList.toggle("open", open);
+  if(open) updateNotes();
+}
+
+/* ── Survey act ───────────────────────────────────────────────────── */
+function enterSurvey(){
+  document.body.classList.add("in-survey");
+  storyFrames.forEach(f => f.classList.remove("active"));
+  $("surveyAct").classList.add("active");
+  stage = "intro";
+  renderIntro();
+  pingOpen();
+  window.scrollTo(0, 0);
+}
+function renderIntro(){
+  $("svIntro").style.display = ""; $("svQ").style.display = "none"; $("svThanks").style.display = "none";
+  const rw = $("resumeWrap"); rw.innerHTML = "";
+  const has = Object.keys(answers).length > 0;
+  if(has || (stage === "q" && qi > 0)){
+    const at = Math.min(qi, 15);
+    const b = document.createElement("div");
+    b.className = "banner resume";
+    b.innerHTML = "You left off at <b>Question " + (at + 1) + "</b> — your answers are saved on this device." +
+      " <button id='resumeBtn'>Resume</button> <button id='freshBtn' style='background:transparent;color:#5C3D0B;border:1px solid rgba(233,161,59,.6)'>Start over</button>";
+    rw.appendChild(b);
+    $("resumeBtn").onclick = () => { stage = "q"; renderQ(); };
+    $("freshBtn").onclick = () => { clearDraft(); renderIntro(); };
+  }
+  if(retriedSent){
+    const s = document.createElement("div");
+    s.className = "banner sent";
+    s.textContent = "Your saved answers went through — thank you for your patience.";
+    rw.appendChild(s);
+  }
+  updateNotes();
+}
+function renderQ(){
+  const q = QUESTIONS[qi];
+  stage = "q";
+  $("svIntro").style.display = "none"; $("svThanks").style.display = "none"; $("svQ").style.display = "";
+  $("qCount").textContent = "Question " + q.n + " of 16";
+  $("qBar").style.width = Math.round(q.n / 16 * 100) + "%";
+  $("surveyBarFill").style.width = Math.round(q.n / 16 * 100) + "%";
+  $("qPart").textContent = q.part;
+  $("qText").textContent = q.q;
+  const h = $("qHelp");
+  if(q.help){ h.style.display = ""; h.textContent = q.help; } else { h.style.display = "none"; }
+  const body = $("qBody"); body.innerHTML = "";
+  if(q.type === "single"){
+    const wrap = document.createElement("div"); wrap.className = "opts"; wrap.setAttribute("role","radiogroup");
+    q.opts.forEach(o => {
+      const lab = document.createElement("label");
+      lab.className = "opt" + (answers[q.n] === o ? " sel" : "");
+      const inp = document.createElement("input");
+      inp.type = "radio"; inp.name = "q" + q.n; inp.value = o;
+      if(answers[q.n] === o) inp.checked = true;
+      inp.addEventListener("change", () => {
+        answers[q.n] = o; saveDraft();
+        Array.from(wrap.children).forEach(c => c.classList.remove("sel"));
+        lab.classList.add("sel");
+        syncNext();
+      });
+      const span = document.createElement("span"); span.textContent = o;
+      lab.appendChild(inp); lab.appendChild(span); wrap.appendChild(lab);
+    });
+    body.appendChild(wrap);
+  } else {
+    const el = document.createElement(q.type === "para" ? "textarea" : "input");
+    if(q.type === "short") el.type = "text";
+    el.className = "qa";
+    el.placeholder = q.type === "para" ? "In your own words — skip if you'd rather." : "Optional";
+    el.value = answers[q.n] || "";
+    el.addEventListener("input", () => { answers[q.n] = el.value; saveDraft(); });
+    body.appendChild(el);
+  }
+  $("skipBtn").style.display = q.req ? "none" : "";
+  $("backBtn").style.display = qi > 0 ? "" : "none";
+  syncNext();
+  saveDraft();
+  updateNotes();
+}
+function syncNext(){
+  const q = QUESTIONS[qi];
+  $("nextQBtn").disabled = !!(q.req && !answers[q.n]);
+  $("nextQBtn").textContent = (qi === 15 || (q.n === 13 && String(answers[13] || "").startsWith("No")))
+    ? "Submit →" : "Next →";
+}
+function nextQ(){
+  const q = QUESTIONS[qi];
+  if(q.req && !answers[q.n]) return;
+  if(q.n === 13 && String(answers[13] || "").startsWith("No")) return submitSurvey(); // spec's gate
+  if(qi >= QUESTIONS.length - 1) return submitSurvey();
+  qi++; renderQ(); window.scrollTo(0, 0);
+}
+function backQ(){ if(qi > 0){ qi--; renderQ(); window.scrollTo(0, 0); } }
+function skipQ(){ const q = QUESTIONS[qi]; delete answers[q.n]; saveDraft();
+  if(qi >= QUESTIONS.length - 1) return submitSurvey(); qi++; renderQ(); window.scrollTo(0, 0); }
+
+async function submitSurvey(){
+  stage = "thanks";
+  $("svIntro").style.display = "none"; $("svQ").style.display = "none"; $("svThanks").style.display = "";
+  const note = $("thanksNote"); note.innerHTML = "";
+  const flat = {};
+  Object.keys(answers).forEach(k => { flat["q" + k] = answers[k]; });
+  const payload = { event:"submit", answers:flat, ts:new Date().toISOString(), ref:document.referrer || null };
+  if(!ENDPOINT_URL){
+    note.textContent = "This build isn't wired to the survey endpoint yet — nothing was sent, and your " +
+      "answers are safe on this device. Once the endpoint is deployed (endpoint-setup.md) and its URL is " +
+      "pasted into ENDPOINT_URL, submissions flow straight through.";
+    return; // draft stays for the wired build
+  }
+  try{
+    await postJSON(payload);
+    clearDraft();
+    note.textContent = "";
+  }catch(e){
+    queueOutbox(payload);
+    const b = document.createElement("span");
+    b.textContent = "We couldn't reach the survey just now — your answers are saved on this device and " +
+      "will send automatically the next time you open this page. ";
+    const rb = document.createElement("button");
+    rb.className = "linkbtn"; rb.textContent = "Retry sending now";
+    rb.onclick = async () => { try{ await flushOutbox(); note.textContent = "Sent — thank you."; }
+      catch(e2){ note.textContent = "Still offline — it stays saved here."; } };
+    note.appendChild(b); note.appendChild(rb);
+  }
+  window.scrollTo(0, 0);
+}
+
+/* ── Type toggle ──────────────────────────────────────────────────── */
+function initType(){
+  try{ if(localStorage.getItem(LS_TYPE) === "big") document.documentElement.classList.add("big"); }catch(e){}
+  $("typeBtn").addEventListener("click", () => {
+    const big = document.documentElement.classList.toggle("big");
+    try{ localStorage.setItem(LS_TYPE, big ? "big" : "normal"); }catch(e){}
+  });
+}
+
+/* ── Wiring ───────────────────────────────────────────────────────── */
+function wire(){
+  $("beginBtn").addEventListener("click", () => gotoStory(1));
+  $("toSurveyBtn").addEventListener("click", enterSurvey);
+  $("replayBtn").addEventListener("click", () => gotoStory(0));
+  $("prevBtn").addEventListener("click", prevStory);
+  $("nextBtn").addEventListener("click", nextStory);
+  $("edgeL").addEventListener("click", prevStory);
+  $("edgeR").addEventListener("click", nextStory);
+  $("notesBtn").addEventListener("click", () => toggleNotes());
+  $("startBtn").addEventListener("click", () => { stage = "q"; if(!QUESTIONS[qi]) qi = 0; renderQ(); });
+  $("nextQBtn").addEventListener("click", nextQ);
+  $("backBtn").addEventListener("click", backQ);
+  $("skipBtn").addEventListener("click", skipQ);
+
+  document.addEventListener("keydown", (e) => {
+    if(e.target.closest && e.target.closest("input,textarea,select,[contenteditable]")) return;
+    if(e.key === " " && e.target.closest && e.target.closest("button,a")) return; // let buttons activate natively
+    if(e.key === "Escape"){ toggleNotes(false); return; }
+    if(e.key === "n" || e.key === "N"){ toggleNotes(); return; }
+    if(document.body.classList.contains("in-survey")){
+      if(e.key === "ArrowRight") nextQ();
+      if(e.key === "ArrowLeft") backQ();
+      return;
+    }
+    if(e.key === "ArrowRight" || e.key === " " || e.key === "PageDown"){ e.preventDefault(); nextStory(); }
+    if(e.key === "ArrowLeft" || e.key === "PageUp"){ e.preventDefault(); prevStory(); }
+    if(e.key === "Home"){ e.preventDefault(); gotoStory(0); }
+    if(e.key === "End"){ e.preventDefault(); gotoStory(storyFrames.length - 1); }
+  });
+
+  let tx = null, ty = null;
+  document.addEventListener("touchstart", (e) => {
+    if(document.body.classList.contains("in-survey")) return;
+    const t = e.touches[0]; tx = t.clientX; ty = t.clientY;
+  }, { passive:true });
+  document.addEventListener("touchend", (e) => {
+    if(tx === null || document.body.classList.contains("in-survey")) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - tx, dy = t.clientY - ty;
+    if(Math.abs(dx) > 60 && Math.abs(dy) < 90){ dx < 0 ? nextStory() : prevStory(); }
+    tx = ty = null;
+  }, { passive:true });
+}
+
+/* ── Init ─────────────────────────────────────────────────────────── */
+(function init(){
+  initType();
+  const dots = $("dots");
+  storyFrames.forEach((_, k) => {
+    const d = document.createElement("button");
+    d.className = "dot"; d.setAttribute("aria-label", "Frame " + (k + 1));
+    d.addEventListener("click", () => gotoStory(k));
+    dots.appendChild(d);
+  });
+  loadDraft();
+  wire();
+  gotoStory(0);
+  flushOutbox().then(() => { if(retriedSent) renderIntro(); });
+})();
+</script>
+</body>
+</html>
