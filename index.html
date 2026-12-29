@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Hisaab — proof of what moved. A story for two chairs: the one who pays, and the one it protects. Then a 3-minute check.">
+<meta name="description" content="Hisaab — proof of what moved. A story for two chairs: the one who feels the worry, and the one it protects. Then a 3-minute check.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Hisaab — proof of what moved">
 <meta property="og:description" content="11 banks. 15 days. ₹96.17 crore — December's wave, and the household watchdog that turns minutes into protection. A story for two chairs, then a 3-minute check.">
@@ -666,15 +666,15 @@
 <section class="frame" id="f9" tabindex="-1" data-notes="shift">
   <div class="wrap">
     <div class="kicker">The first chapter</div>
-    <h2 class="head">The households fund the first chapter.</h2>
-    <div class="price">₹149<span style="font-size:.45em;color:var(--dim)"> /month · UPI AutoPay</span></div>
-    <p class="sub">Paid by the daughter who feels the worry. No capital ask: the households' ₹149 is
-    the first capital. A 90-day pilot runs on design partners — the gate data decides the next
-    chapter, not a term sheet.</p>
+    <h2 class="head">The first chapter is free.</h2>
+    <div class="price">Free<span style="font-size:.45em;color:var(--dim)"> /90-day pilot · nothing charged</span></div>
+    <p class="sub">No card, no UPI, no AutoPay — nothing is charged. The 90 days run on design
+    partners: their mailboxes, their mornings, their honest reactions. The gate data decides the
+    next chapter, not a term sheet.</p>
     <p class="noline">No ask today.</p>
     <p class="invite">We're opening the first chapter to a few households — if this resonated, be one
-    of them. Early access, feedback calls, founding-member pricing. And if you're not sure yet,
-    that's exactly who the next chapter is for.</p>
+    of them. Early access, feedback calls — the pilot is free, nothing is charged. And if you're not
+    sure yet, that's exactly who the next chapter is for.</p>
     <p><button class="btn" id="toSurveyBtn">Your turn → the 3-minute check</button></p>
   </div>
 </section>
@@ -692,7 +692,7 @@
         parent's phone and the daughter's phone get a digest: what moved, what's flagged, who to call.
         And if a debit crosses a line the household draws — say, over ₹2,000, or any new beneficiary —
         <b>both phones ring at once</b>, with a playbook: bank fraud desk, 1930, cybercrime.gov.in.
-        ₹149/month, paid by the daughter via UPI AutoPay.</p>
+        The pilot is free — nothing is charged.</p>
         <p>16 short questions, ~3 minutes. Your honest reaction shapes what gets built first.</p>
         <p class="hi" lang="hi">नमस्ते! अरिंदम Hisaab बना रहा है — घर के लिए एक शांत पहरेदार। 3 मिनट, 16 सवाल।
         आपके जवाब तय करेंगे कि पहला क्या बनेगा।</p>
@@ -848,12 +848,11 @@ inside the window, to the bank and to 1930.</p>
 alert that reaches the right human in minutes. That's the whole frame: the clock is not the
 story — the household is. The clock is why the household can't wait.</p>`,
 
-shift: `<p>No capital ask — that's deliberate. The households' ₹149 a month is the first capital;
-a 90-day pilot runs on design partners, and the gate data decides the next chapter, not a term
-sheet.</p>
+shift: `<p>No capital ask — that's deliberate. The pilot is free: nothing is charged, and the gate
+data decides the next chapter, not a term sheet.</p>
 <p>So the invitation is plain: we're opening the first chapter to a small number of households.
-Early access, feedback calls, founding-member pricing. If this story resonated — be one of them.
-And if you're not sure yet, that's exactly who the next chapter is for.</p>
+Early access, feedback calls — the pilot is free, nothing is charged. If this story resonated — be
+one of them. And if you're not sure yet, that's exactly who the next chapter is for.</p>
 <p>Your turn is next: three minutes, sixteen questions — and your honest reaction shapes what
 gets built first.</p>`,
 
@@ -871,7 +870,7 @@ const P3 = "Part 3 · Trust & money";
 const P4 = "Part 4 · The ask";
 const P5 = "Part 5 · If you received the investor deck";
 const RECAP = "Quick recap: Hisaab watches a parent's bank alert mails — read-only, alert mails only. " +
-  "Every morning at 7:10 both phones get the digest; over the household's line, both ring, with the playbook. ₹149/month, UPI AutoPay.";
+  "Every morning at 7:10 both phones get the digest; over the household's line, both ring, with the playbook. The pilot is free — nothing is charged.";
 
 const QUESTIONS = [
   { n:1, part:P1, type:"single", req:true,
@@ -899,12 +898,12 @@ const QUESTIONS = [
     q:"Would you give read-only access to a parent's email (alert mails only, sanitized) so Hisaab can watch?",
     opts:["Yes","Maybe — depends on the parent","No","No, but I know someone who would"] },
   { n:8, part:P3, type:"single", req:true,
-    q:"₹149/month — your honest reaction?",
-    opts:["Fair — I'd pay","Too expensive","I'd pay less","I'd pay more if it also did X (say X in Q9)","Not sure"] },
+    q:"The first chapter is free — 90 days, nothing charged. Your honest reaction?",
+    opts:["Welcome — free is how trust is earned","Free sounds too good — what's the catch?","Free feels like a trial — I'd trust a paid product more","Doesn't change my interest","Not sure"] },
   { n:9, part:P3, type:"para", req:false,
     q:"What's the one thing that would make you trust a product with a parent's bank email?" },
   { n:10, part:P4, type:"single", req:true,
-    q:"Hisaab is recruiting 10–20 design-partner households for a 90-day first chapter (early access, feedback calls, founding-member pricing). Would you be one?",
+    q:"Hisaab is recruiting 10–20 design-partner households for a 90-day first chapter (early access, feedback calls — the pilot is free, nothing is charged). Would you be one?",
     opts:["Yes, count me in","Tell me more first","Not right now"] },
   { n:11, part:P4, type:"short", req:false,
     q:"If yes or \u201ctell me more\u201d: your name + phone or email." },
