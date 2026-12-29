@@ -753,6 +753,7 @@ const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbzggPOtypZsvpEKNb3
 const LS_DRAFT  = "hisaab.survey.v1";
 const LS_OUTBOX = "hisaab.survey.outbox.v1";
 const LS_TYPE   = "hisaab.type.v1";
+const LS_CID    = "hisaab.survey.cid.v1";   // anonymous rate-limit id (endpoint v6)
 
 /* ── Speaker notes (N drawer) — one per frame ─────────────────────── */
 const STORY_NOTES = {
@@ -932,6 +933,27 @@ function saveDraft(){
 }
 function clearDraft(){ answers = {}; qi = 0; stage = "intro";
   try{ localStorage.removeItem(LS_DRAFT); }catch(e){} }
+/* Anonymous client id + per-submission id for the endpoint's rate limits
+   (v6). The cid identifies "this device" for the per-window caps; the
+   submitId makes every submission idempotent, so an outbox retry after a
+   lost response can never double-send. Neither contains personal data. */
+function randId(n){
+  const a = new Uint8Array(n || 12);
+  if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+  else for(let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+  return Array.from(a).map(b => b.toString(36).padStart(2, "0")).join("");
+}
+function getCid(){
+  try{
+    let c = localStorage.getItem(LS_CID);
+    if(!/^[a-z0-9]{16,24}$/.test(c || "")){ c = randId(12); localStorage.setItem(LS_CID, c); }
+    return c;
+  }catch(e){ return randId(12); }
+}
+/* Server rejections that must NOT be retried: the deck drops them instead
+   of queueing. Everything else (busy, internal error, network) stays
+   retryable via the outbox. */
+const TERMINAL_CODES = { rate_limited: 1, bad_request: 1 };
 function queueOutbox(p){
   try{ const b = JSON.parse(localStorage.getItem(LS_OUTBOX) || "[]");
     b.push(p); localStorage.setItem(LS_OUTBOX, JSON.stringify(b)); }catch(e){}
@@ -941,26 +963,35 @@ async function postJSON(payload){
     headers:{ "Content-Type":"text/plain;charset=utf-8" },   // simple request — no preflight
     body: JSON.stringify(payload) });
   const j = await r.json();
-  if(!j || !j.ok) throw new Error("endpoint said no");
+  if(!j || !j.ok){ const e = new Error("endpoint said no"); e.code = (j && j.error) || "no"; throw e; }
   return j;
 }
 async function flushOutbox(){
   let batch;
-  try{ batch = JSON.parse(localStorage.getItem(LS_OUTBOX) || "[]"); }catch(e){ return 0; }
-  if(!batch.length || !ENDPOINT_URL) return 0;
-  let sent = 0;
+  try{ batch = JSON.parse(localStorage.getItem(LS_OUTBOX) || "[]"); }catch(e){ return { sent:0, dropped:0 }; }
+  if(!batch.length || !ENDPOINT_URL) return { sent:0, dropped:0 };
+  let sent = 0, dropped = 0;
   for(const p of batch){
     try{ await postJSON(p); batch = batch.filter(x => x !== p); sent++; }
-    catch(e){ break; } // keep order; stop on first failure
+    catch(e){
+      if(TERMINAL_CODES[e.code]){
+        // The server will not take this one (device capped, or a pre-v6
+        // payload it can't idempotency-check) — drop it, don't retry forever.
+        batch = batch.filter(x => x !== p); dropped++;
+        if(e.code === "rate_limited") break;   // whole device is capped — the rest would fail too
+        continue;
+      }
+      break; // retryable (busy / network): keep order; stop on first failure
+    }
   }
   try{ localStorage.setItem(LS_OUTBOX, JSON.stringify(batch)); }catch(e){}
   if(sent) retriedSent = true;
-  return sent;
+  return { sent, dropped };
 }
 function pingOpen(){
   if(!ENDPOINT_URL) return;
   try{ if(sessionStorage.getItem("hisaab.opened")) return; sessionStorage.setItem("hisaab.opened","1"); }catch(e){}
-  postJSON({ event:"open", ts:new Date().toISOString(), ref:document.referrer || null }).catch(()=>{});
+  postJSON({ event:"open", cid:getCid(), ts:new Date().toISOString(), ref:document.referrer || null }).catch(()=>{});
 }
 
 /* ── Story navigation ─────────────────────────────────────────────── */
@@ -1099,7 +1130,8 @@ async function submitSurvey(){
   const note = $("thanksNote"); note.innerHTML = "";
   const flat = {};
   Object.keys(answers).forEach(k => { flat["q" + k] = answers[k]; });
-  const payload = { event:"submit", answers:flat, ts:new Date().toISOString(), ref:document.referrer || null };
+  const payload = { event:"submit", cid:getCid(), submitId:randId(16),
+    answers:flat, ts:new Date().toISOString(), ref:document.referrer || null };
   if(!ENDPOINT_URL){
     note.textContent = "This build isn't wired to the survey endpoint yet — nothing was sent, and your " +
       "answers are safe on this device. Once the endpoint is deployed (endpoint-setup.md) and its URL is " +
@@ -1107,17 +1139,29 @@ async function submitSurvey(){
     return; // draft stays for the wired build
   }
   try{
-    await postJSON(payload);
+    const j = await postJSON(payload);
     clearDraft();
-    note.textContent = "";
+    note.textContent = (j && j.dedup) ? "Already recorded — thank you!" : "";
   }catch(e){
+    if(TERMINAL_CODES[e.code]){
+      // The server won't take it and never will this window — queueing would
+      // just retry forever. Answers stay in the draft; nothing is lost.
+      note.textContent = (e.code === "rate_limited")
+        ? "This device has reached its send limit for now — an anti-spam guard. Your answers stay " +
+          "saved here; if you still want to send, try again in a few hours."
+        : "This page couldn't package your response — please reload and try again.";
+      window.scrollTo(0, 0);
+      return;
+    }
     queueOutbox(payload);
     const b = document.createElement("span");
     b.textContent = "We couldn't reach the survey just now — your answers are saved on this device and " +
       "will send automatically the next time you open this page. ";
     const rb = document.createElement("button");
     rb.className = "linkbtn"; rb.textContent = "Retry sending now";
-    rb.onclick = async () => { try{ await flushOutbox(); note.textContent = "Sent — thank you."; }
+    rb.onclick = async () => { try{ const r = await flushOutbox();
+        note.textContent = r.dropped ? "Some saved answers hit the send limit — the rest went through."
+                                     : "Sent — thank you."; }
       catch(e2){ note.textContent = "Still offline — it stays saved here."; } };
     note.appendChild(b); note.appendChild(rb);
   }
