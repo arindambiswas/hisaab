@@ -371,8 +371,8 @@
     </p>
     <p style="margin-top:2rem"><button class="btn" id="beginBtn">Begin →</button></p>
     <p class="hint" style="margin-top:1.2rem;font-size:.8rem;color:var(--dim)">
-      Swipe, tap the screen edges, or use ← → keys. <b style="color:var(--marigold-soft)">N</b> opens speaker
-      notes · <b style="color:var(--marigold-soft)">A+</b> enlarges type.
+      Swipe, tap the screen edges, or use ← → keys. <span id="notesHint"><b style="color:var(--marigold-soft)">N</b> opens speaker
+      notes · </span><b style="color:var(--marigold-soft)">A+</b> enlarges type.
     </p>
     <p style="margin-top:1.6rem;font-family:var(--serif);font-style:italic;color:var(--marigold-soft)"><span lang="hi">नमस्ते</span> — this one's for the whole household.</p>
   </div>
@@ -755,7 +755,14 @@ const LS_OUTBOX = "hisaab.survey.outbox.v1";
 const LS_TYPE   = "hisaab.type.v1";
 const LS_CID    = "hisaab.survey.cid.v1";   // anonymous rate-limit id (endpoint v6)
 
-/* ── Speaker notes (N drawer) — one per frame ─────────────────────── */
+/* ── Speaker notes (N drawer) — one per frame ───────────────────────
+ * The drawer is the founder's live-narration script, not reader
+ * material: it opens ONLY with ?notes=1 in the URL. Without the
+ * parameter the button is hidden, N is inert, and the cover hint
+ * doesn't mention it. (Client-side gate: the text stays in the source
+ * for a determined inspector — true removal would mean a separate
+ * public build.) */
+const NOTES_OPEN = /[?&]notes=1(?=&|$)/.test(location.search);
 const STORY_NOTES = {
 cover: `<p><span lang="hi">नमस्ते</span>. This is Hisaab — proof of what moved. Ten frames, about
 eight to ten minutes. If someone's narrating live, press <b>N</b> on any frame for their spoken
@@ -1031,6 +1038,7 @@ function updateNotes(){
   $("notesBody").innerHTML = STORY_NOTES[key] || "<p>(no notes for this frame)</p>";
 }
 function toggleNotes(force){
+  if(!NOTES_OPEN) return;   // founder-only drawer — opens with ?notes=1
   const n = $("notes");
   const open = force !== undefined ? force : !n.classList.contains("open");
   n.classList.toggle("open", open);
@@ -1211,7 +1219,12 @@ function wire(){
   $("nextBtn").addEventListener("click", nextStory);
   $("edgeL").addEventListener("click", prevStory);
   $("edgeR").addEventListener("click", nextStory);
-  $("notesBtn").addEventListener("click", () => toggleNotes());
+  if(NOTES_OPEN){
+    $("notesBtn").addEventListener("click", () => toggleNotes());
+  } else {
+    $("notesBtn").style.display = "none";          // no button, no hint, no N
+    const nh = $("notesHint"); if(nh) nh.style.display = "none";
+  }
   $("startBtn").addEventListener("click", () => { stage = "q"; if(!QUESTIONS[qi]) qi = 0; renderQ(); });
   $("nextQBtn").addEventListener("click", nextQ);
   $("backBtn").addEventListener("click", backQ);
