@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- Pilot front door. WIRE ME item before sharing (see onboard-endpoint-setup.md):
+       1. ENDPOINT_URL  — the onboard endpoint /exec URL (script constant below)
+     Flagged visibly on the page until set. FREE PILOT (founder, 2026-12-29):
+     no money surface — decision on file at company/decisions/2026-12-29-free-pilot.md.
+     Publish pipeline unchanged: verify locally → copy to site/ → commit → push.
+     The deck is never touched. -->
+<meta name="description" content="Hisaab pilot — join the design-partner pilot: one page, a call slot, the first 7:10 digest. Free for the pilot; mailbox connected by hand, on the call.">
+<title>Hisaab — join the pilot</title>
+<style>
+  /* ── Marigold & Ink (inherited from the story deck) ─────────────── */
+  :root{
+    --ink:#0E3B43; --ink2:#124751; --ink3:#3E5A61; --ink-deep:#0A2E35;
+    --marigold:#E9A13B; --marigold-soft:#F2C078; --marigold-dim:rgba(233,161,59,.14);
+    --teal:#1F7A8C; --teal-soft:#7FB0B8; --teal-dim:rgba(31,122,140,.16);
+    --terra:#B85042; --terra-dim:rgba(184,80,66,.16);
+    --paper:#F7F3EC; --paper-dim:#C9C2B2;
+    --text:#EAE4D6; --dim:#AEBBB9;
+    --serif:Georgia,'Cambria','Times New Roman',serif;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    --fs:17px;
+  }
+  html{font-size:var(--fs)}
+  html.big{--fs:19.5px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    background-image:repeating-linear-gradient(180deg,transparent 0 47px,rgba(14,59,67,.035) 47px 48px);
+    font-family:var(--sans); line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--teal)}
+  button{font-family:var(--sans);cursor:pointer}
+  button[disabled]{opacity:.45;cursor:not-allowed}
+
+  /* ── Top chrome (deck pattern) ───────────────────────────────────── */
+  .top{display:flex;justify-content:space-between;align-items:center;
+    padding:.8rem clamp(1rem,4vw,2rem);max-width:720px;margin:0 auto}
+  .brand{font-size:.72rem;letter-spacing:.18em;color:var(--ink3);text-transform:uppercase}
+  .brand b{color:var(--terra);font-weight:700}
+  .chipbtn{background:rgba(14,59,67,.06);border:1px solid rgba(14,59,67,.35);color:var(--ink);
+    border-radius:999px;padding:.3rem .75rem;font-size:.78rem;letter-spacing:.04em}
+  .chipbtn:hover{background:rgba(14,59,67,.12)}
+
+  .wrap{max-width:660px;margin:0 auto;padding:1.2rem clamp(1.1rem,5vw,2rem) 3.4rem}
+  .kicker{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:var(--terra);
+    margin-bottom:1rem;font-weight:700}
+  .head{font-family:var(--serif);font-weight:600;line-height:1.18;letter-spacing:-.01em;
+    font-size:clamp(1.7rem,4.6vw,2.6rem);margin-bottom:.9rem;color:var(--ink)}
+  .sub{color:var(--ink3);font-size:1.02rem;max-width:62ch}
+
+  /* ── Form ────────────────────────────────────────────────────────── */
+  .card{border:1px solid rgba(14,59,67,.22);border-radius:16px;background:#FFFDF8;
+    padding:1.4rem clamp(1rem,4vw,1.6rem);margin:1.6rem 0}
+  .card h2{font-family:var(--serif);font-size:1.3rem;color:var(--ink);margin-bottom:.3rem}
+  .card .hint{font-size:.85rem;color:var(--ink3);margin-bottom:1.1rem}
+  .field{margin-bottom:1.05rem}
+  .field label{display:block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--ink3);font-weight:700;margin-bottom:.35rem}
+  .field label .req{color:var(--terra)}
+  .field .fhelp{font-size:.78rem;color:var(--ink3);margin-top:.3rem;opacity:.85}
+  input.qa,select.qa,textarea.qa{width:100%;border:1.5px solid rgba(14,59,67,.3);border-radius:12px;
+    background:#FFFDF8;color:var(--ink);font-family:var(--sans);font-size:1rem;padding:.8rem 1rem;
+    min-height:52px}
+  textarea.qa{min-height:96px;resize:vertical}
+  input.qa:focus,select.qa:focus,textarea.qa:focus{outline:2px solid var(--marigold);border-color:var(--marigold)}
+  .field.bad input.qa,.field.bad select.qa,.field.bad textarea.qa{border-color:var(--terra);
+    background:#FDF6F1}
+  .field .err{display:none;font-size:.8rem;color:var(--terra);font-weight:600;margin-top:.3rem}
+  .field.bad .err{display:block}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+  @media (max-width:560px){.twocol{grid-template-columns:1fr}}
+
+  /* ── Privacy notice: read at the connection step, not buried ────── */
+  .privacy{border:1.5px solid rgba(31,122,140,.45);background:var(--teal-dim);border-radius:14px;
+    padding:1.1rem 1.2rem;margin:1.4rem 0}
+  .privacy h3{font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);
+    margin-bottom:.6rem}
+  .privacy blockquote{font-family:var(--serif);font-size:1.02rem;line-height:1.6;color:var(--ink);
+    border-left:3px solid var(--teal);padding-left:.95rem;margin:.4rem 0 .9rem}
+  .privacy .consent{display:flex;gap:.7rem;align-items:flex-start;font-size:.92rem;color:var(--ink);
+    cursor:pointer;min-height:44px}
+  .privacy .consent input{accent-color:var(--teal);margin-top:.3rem;flex:0 0 auto;width:18px;height:18px}
+  .privacy.bad{border-color:var(--terra);background:var(--terra-dim)}
+
+  /* ── The ask ─────────────────────────────────────────────────────── */
+  .price{font-family:var(--serif);font-size:clamp(1.8rem,5vw,2.6rem);color:var(--terra);line-height:1.1;margin:.4rem 0 .1rem}
+  .priceline{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3);margin-bottom:.9rem}
+  .askquote{border-left:3px solid var(--marigold);padding:.2rem 0 .2rem 1rem;margin:1rem 0 .4rem;
+    font-family:var(--serif);font-size:1.05rem;line-height:1.6;color:var(--ink);max-width:56ch}
+
+  .btn{display:inline-block;background:var(--marigold);color:#241503;border:0;border-radius:999px;
+    padding:.85rem 1.7rem;font-size:1rem;font-weight:700;letter-spacing:.02em;min-height:48px;
+    text-decoration:none;text-align:center}
+  .btn:hover{background:var(--marigold-soft)}
+  .btn.ghost{background:transparent;border:1.5px solid rgba(14,59,67,.4);color:var(--ink3);font-weight:600}
+  .btn.ghost:hover{background:rgba(14,59,67,.06)}
+  .status{font-size:.9rem;margin-top:.9rem;min-height:1.4em;max-width:58ch}
+  .status.ok{color:var(--teal);font-weight:600}
+  .status.warn{color:#8A3325;font-weight:600}
+
+  /* ── Success ─────────────────────────────────────────────────────── */
+  #done{display:none}
+  #done.show{display:block;animation:rise .4s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){#done.show{animation:none}*{transition:none!important}}
+  .donebig{font-family:var(--serif);font-size:clamp(1.9rem,5vw,2.6rem);color:var(--ink);margin:.3rem 0 .8rem}
+  .steps{list-style:none;counter-reset:st;margin:1.1rem 0}
+  .steps li{counter-increment:st;position:relative;padding:.55rem 0 .55rem 2.4rem;color:var(--ink3);
+    font-size:.96rem;border-bottom:1px dashed rgba(14,59,67,.18)}
+  .steps li:last-child{border-bottom:0}
+  .steps li::before{content:counter(st);position:absolute;left:0;top:.55rem;width:1.7rem;height:1.7rem;
+    border-radius:50%;background:var(--marigold-dim);border:1px solid rgba(233,161,59,.55);
+    color:#5C3D0B;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+  .steps li b{color:var(--ink)}
+
+  .foot{margin-top:2.4rem;padding-top:1rem;border-top:1px dashed rgba(14,59,67,.25);
+    font-size:.78rem;color:var(--ink3)}
+  .foot a{color:var(--teal)}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand"><b>HISAAB</b> · pilot front door</div>
+  <button class="chipbtn" id="typeBtn" aria-label="Toggle large type">A+ / A</button>
+</div>
+
+<main class="wrap">
+  <div class="kicker">The pilot · 10–12 households · hand-run</div>
+  <h1 class="head">Join the pilot.</h1>
+  <p class="sub">One page: who you are, a call slot, the first 7:10 digest. The mailbox gets connected
+  <b>on the call, by hand, with me on the line</b> — and the first 7:10 digest is produced for your
+  household by hand. Nothing here is automated yet. That's the design-partner deal.</p>
+
+  <!-- ── The form ─────────────────────────────────────────────────── -->
+  <form class="card" id="intentForm" novalidate>
+    <h2>Book the call</h2>
+    <p class="hint">Five fields. I confirm every call by phone — the slot below is a proposal, not a promise.</p>
+
+    <div class="field" id="fw-name">
+      <label for="f-name">Your name <span class="req">*</span></label>
+      <input class="qa" type="text" id="f-name" name="name" autocomplete="name" maxlength="80" required>
+      <div class="err" id="e-name">2–80 characters, please.</div>
+    </div>
+
+    <div class="twocol">
+      <div class="field" id="fw-phone">
+        <label for="f-phone">Phone <span class="req">*</span></label>
+        <input class="qa" type="tel" id="f-phone" name="phone" autocomplete="tel" inputmode="tel"
+               placeholder="+91 …" maxlength="24" required>
+        <div class="err" id="e-phone">A number I can call — 7–15 digits.</div>
+      </div>
+      <div class="field" id="fw-email">
+        <label for="f-email">Email <span class="req">*</span></label>
+        <input class="qa" type="email" id="f-email" name="email" autocomplete="email" maxlength="120" required>
+        <div class="err" id="e-email">That email doesn't look right.</div>
+      </div>
+    </div>
+
+    <div class="field" id="fw-slot">
+      <label for="f-slot">A call slot that works <span class="req">*</span></label>
+      <input class="qa" type="datetime-local" id="f-slot" name="slot" step="300" required>
+      <div class="fhelp">Indian Standard Time (IST). Any time in the next three weeks — evening slots are fine; I work around the household.</div>
+      <div class="err" id="e-slot">Pick a time from now, within the next 21 days.</div>
+    </div>
+
+    <div class="field" id="fw-via">
+      <label for="f-via">How you heard of this <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+      <select class="qa" id="f-via" name="via">
+        <option value="">— optional —</option>
+        <option value="family">Family or friend</option>
+        <option value="whatsapp">WhatsApp group</option>
+        <option value="twitter">X / Twitter</option>
+        <option value="linkedin">LinkedIn</option>
+        <option value="other">Somewhere else</option>
+      </select>
+    </div>
+
+    <div class="field" id="fw-note">
+      <label for="f-note">Anything I should know <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+      <textarea class="qa" id="f-note" name="note" maxlength="500"
+        placeholder="The household, the banks, the worry that started this…"></textarea>
+    </div>
+
+    <!-- ── Privacy notice: AT the connection step, read — not buried.
+         Wording settled in the demand test ("What participants are told"),
+         validated against the DPDP answer before the second connection. -->
+    <div class="privacy" id="privacyCard">
+      <h3>Before the call — what happens to your mailbox</h3>
+      <blockquote>Here's what I access and why. The pilot reads transaction emails in the mailbox
+      you connect — bank alerts, statements, payment notifications — and nothing else. I read them
+      only to produce your 7:10 digest. I keep only what the digest needs, and nothing after you
+      leave. To revoke: say so and I cut the connection the same day.</blockquote>
+      <label class="consent" for="f-consent">
+        <input type="checkbox" id="f-consent">
+        <span>I've read what the pilot accesses — connect my mailbox on the call.
+        I can revoke it any time, same day.</span>
+      </label>
+    </div>
+
+    <!-- ── The ask, said at the ask — free pilot (founder, 2026-12-29) ── -->
+    <div class="price">Free<span style="font-size:.55em"> for the pilot</span></div>
+    <div class="priceline">No card · no UPI · nothing is charged</div>
+    <p class="askquote">For now I produce the digest by hand — that's what makes you a design
+    partner, not a customer of a finished product. The pilot is free — you're in because
+    you want to see what moved.</p>
+
+    <div style="margin-top:1.2rem">
+      <button class="btn" type="submit" id="submitBtn">Book the call</button>
+    </div>
+    <p class="status" id="formStatus" role="status" aria-live="polite"></p>
+  </form>
+
+  <!-- ── Success: what happens next ────────────────────────────────── -->
+  <section id="done" aria-live="polite">
+    <div class="kicker">Booked — pending your call confirmation</div>
+    <div class="donebig">You're in.</div>
+    <ol class="steps">
+      <li><b>I call you at your slot.</b> We confirm the time by phone — the slot you picked is a proposal until I ring.</li>
+      <li><b>On the call: the mailbox gets connected.</b> By hand, with me on the line — the privacy notice above is read together, not signed away. Your first 7:10 digest is produced for the household by hand.</li>
+      <li><b>Nothing to pay — the pilot is free.</b> No card, no UPI, no AutoPay. Your first 7:10 digest lands the morning after the call.</li>
+    </ol>
+
+    <p style="font-size:.9rem;color:var(--ink3);margin-top:1rem">A copy of this request just went to
+    Arindam — Sheet row and email, the proven way. If nothing lands within a day, write back through
+    the story deck.</p>
+    <p style="margin-top:1.2rem"><a class="btn ghost" href="demo.html">See what the mornings look like →</a></p>
+  </section>
+
+  <div class="foot">
+    Hisaab — proof of what moved. Hand-run pilot until the product is real;
+    free for the pilot — nothing is charged.
+    <a href="index.html">The full story →</a>
+  </div>
+</main>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   Hisaab — pilot front door logic
+   WIRE ME (flagged on the page until set — see setup note):
+     • ENDPOINT_URL — the onboard endpoint /exec URL
+   Free pilot (founder, 2026-12-29): no money surface on this page.
+   ═══════════════════════════════════════════════════════════════════ */
+var ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbz-U3yR9V2tAcicPlQHFy-VyOI_9RRLmLkDDr75U8rYmgD7CCflPz5AVSnmRkw4s0GS/exec';
+
+var LS_TYPE = 'hisaab.type.v1';           // same key as the deck: the toggle carries across pages
+var HORIZON_DAYS = 21;                    // mirrors the endpoint's slot horizon
+
+function $(id){ return document.getElementById(id); }
+function isWired(v){ return v.indexOf('WIRE ME') === -1; }
+
+/* ── Type toggle (deck precedent) ─────────────────────────────────── */
+function initType(){
+  try{ if(localStorage.getItem(LS_TYPE) === 'big') document.documentElement.classList.add('big'); }catch(e){}
+  $('typeBtn').addEventListener('click', function(){
+    var big = document.documentElement.classList.toggle('big');
+    try{ localStorage.setItem(LS_TYPE, big ? 'big' : 'normal'); }catch(e){}
+  });
+}
+
+/* ── Slot bounds: min = next 5-minute mark, max = +21 days (IST note:
+     datetime-local gives the device's clock; the endpoint validates
+     against the IST clock and is the authority) ───────────────────── */
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function fmtSlot(d){
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+         'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function initSlotBounds(){
+  var now = new Date();
+  var min = new Date(now.getTime() + 5 * 60000);
+  min.setMinutes(Math.ceil(min.getMinutes() / 5) * 5, 0, 0);
+  var max = new Date(now.getTime() + HORIZON_DAYS * 86400000);
+  var el = $('f-slot');
+  el.min = fmtSlot(min);
+  el.max = fmtSlot(max);
+}
+
+/* ── Client validation — mirrors the endpoint's hygiene, so a rejection
+     is rare and never a mystery. The endpoint stays the authority. ── */
+function digitsOf(v){ return v.replace(/[\s\-.()]/g, '').replace(/^\+/, ''); }
+function validPhone(v){ return /^\d{7,15}$/.test(digitsOf(v)); }
+function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }
+function validName(v){ var s = v.replace(/\s+/g, ' ').trim(); return s.length >= 2 && s.length <= 80; }
+function validSlot(v){
+  // datetime-local may carry seconds on some browsers — trim to minutes.
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(v)) v = v.slice(0, 16);
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)) return false;
+  var y = +v.slice(0,4), mo = +v.slice(5,7), d = +v.slice(8,10);
+  var h = +v.slice(11,13), mi = +v.slice(14,16);
+  if (h > 23 || mi > 59) return false;
+  var probe = new Date(y, mo - 1, d, h, mi);               // calendar validity (Feb 30 …)
+  if (probe.getFullYear() !== y || probe.getMonth() !== mo - 1 || probe.getDate() !== d ||
+      probe.getHours() !== h || probe.getMinutes() !== mi) return false;
+  var now = new Date();
+  if (probe.getTime() < now.getTime() - 5 * 60000) return false;          // past (5-min grace)
+  if (probe.getTime() > now.getTime() + HORIZON_DAYS * 86400000 + 86400000) return false; // horizon
+  return true;
+}
+function normSlot(v){ return (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(v)) ? v.slice(0, 16) : v; }
+
+function markField(name, bad){
+  var w = $('fw-' + name);
+  if (w) w.classList.toggle('bad', !!bad);
+}
+function clearMarks(){
+  ['name','phone','email','slot','note','via'].forEach(function(f){ markField(f, false); });
+  $('privacyCard').classList.remove('bad');
+}
+
+/* ── Submit ───────────────────────────────────────────────────────── */
+function setStatus(msg, cls){
+  var s = $('formStatus');
+  s.textContent = msg || '';
+  s.className = 'status' + (cls ? ' ' + cls : '');
+}
+
+function collect(){
+  return {
+    event: 'intent',
+    name:  $('f-name').value.replace(/\s+/g, ' ').trim(),
+    phone: $('f-phone').value.trim(),
+    email: $('f-email').value.trim(),
+    slot:  normSlot($('f-slot').value),
+    via:   $('f-via').value,
+    note:  $('f-note').value.replace(/\s+/g, ' ').trim()
+  };
+}
+
+function validate(p){
+  clearMarks();
+  var bad = [];
+  if (!validName(p.name))        { markField('name', true);  bad.push('name'); }
+  if (!validPhone(p.phone))      { markField('phone', true); bad.push('phone'); }
+  if (!validEmail(p.email))      { markField('email', true); bad.push('email'); }
+  if (!validSlot(p.slot))        { markField('slot', true);  bad.push('slot'); }
+  if (!$('f-consent').checked)   { $('privacyCard').classList.add('bad'); bad.push('consent'); }
+  if (bad.length) {
+    var el = bad[0] === 'consent' ? $('f-consent') : $('f-' + bad[0]);
+    if (el) el.focus();
+    setStatus(bad[0] === 'consent'
+      ? 'One thing first: read the notice and tick the box — it\'s the privacy promise you\'re agreeing to.'
+      : 'Almost — check the field highlighted in terracotta.', 'warn');
+    return false;
+  }
+  return true;
+}
+
+function showDone(j){
+  $('intentForm').style.display = 'none';
+  var d = $('done');
+  d.classList.add('show');
+  d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (j && j.dedup) {
+    setStatus('Already on the list — we have these details, nothing double-booked.', 'ok');
+  }
+}
+
+function submitIntent(p){
+  if (!isWired(ENDPOINT_URL)) {
+    setStatus('This page isn\'t wired to the endpoint yet — the WIRE ME at the top of the script ' +
+      'needs the /exec URL (onboard-endpoint-setup.md, step 4). Nothing was lost; fix the wiring and resubmit.', 'warn');
+    return;
+  }
+  var btn = $('submitBtn');
+  btn.disabled = true;
+  setStatus('Sending…');
+  fetch(ENDPOINT_URL, {
+    method: 'POST',
+    // text/plain = a "simple request": no CORS preflight. The endpoint
+    // reads e.postData.contents and JSON.parses it (deck pattern).
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(p)
+  })
+  .then(function(res){ return res.json(); })
+  .then(function(j){
+    btn.disabled = false;
+    if (!j || !j.ok) {
+      var err = (j && j.error) || 'no';
+      if (err === 'bad_request') {
+        var f = j.field || 'body';
+        if (f !== 'body') markField(f, true);
+        setStatus('The endpoint bounced one field (' + f + ') — check it and resend.', 'warn');
+      } else if (err === 'rate_limited') {
+        setStatus('The door is capped for now — a few too many requests from this address. ' +
+          'If this is a real mistake, try again tomorrow or reach out through the story deck.', 'warn');
+      } else if (err === 'busy' || err === 'internal error') {
+        setStatus('The door stuck for a moment. Try again in a minute — nothing was lost.', 'warn');
+      } else {
+        setStatus('Something went sideways (' + err + '). Try again in a minute.', 'warn');
+      }
+      return;
+    }
+    setStatus('');
+    showDone(j);
+  })
+  .catch(function(){
+    btn.disabled = false;
+    setStatus('Couldn\'t reach the endpoint — network or wiring. Try again in a minute.', 'warn');
+  });
+}
+
+function wire(){
+  initType();
+  initSlotBounds();
+  $('intentForm').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var p = collect();
+    if (!validate(p)) return;
+    submitIntent(p);
+  });
+  // Ticking the consent clears its terracotta mark live.
+  $('f-consent').addEventListener('change', function(){
+    if (this.checked) $('privacyCard').classList.remove('bad');
+  });
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+else wire();
+</script>
+</body>
+</html>
